@@ -66,7 +66,7 @@ async function verifierEchelle(page: Page, isMobile: boolean, colonne: string): 
   }
 }
 
-for (const chemin of ['/regles/', '/confidentialite/', '/mentions-legales/']) {
+for (const chemin of ['/regles/', '/confidentialite/', '/mentions-legales/', '/capes-interne/', '/cpe-interne/']) {
   test(`${chemin} : échelle de l'accueil, colonne de 680 px, 112 px entre les sections`, async ({ page, isMobile }) => {
     await page.goto(chemin);
     await verifierEchelle(page, isMobile, '.p-page');

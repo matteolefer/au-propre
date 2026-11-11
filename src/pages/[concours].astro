@@ -1,0 +1,189 @@
+---
+/**
+ * Une page par concours visé, pour le référencement : /capes-interne/,
+ * /caplp-interne/, /capet-interne/, /caer/, /cpe-interne/. Textes et sources
+ * dans src/content/pages-concours.fr.ts.
+ */
+import type { InferGetStaticPropsType } from 'astro';
+import Base from '../layouts/Base.astro';
+import ListeSources from '../components/pages/ListeSources.astro';
+import {
+  estPageCpe,
+  lignesEnBref,
+  MISE_A_JOUR,
+  PAGES_CONCOURS,
+  reglesDeLaPage,
+  sourcesDeLaPage,
+  sourcesDeLaRegle,
+  sourcesEnBref,
+} from '../content/pages-concours.fr';
+import { EXPLICATIONS, PRECISIONS_CPE, TEXTES_REGLES } from '../content/rules.fr';
+import { PAGES_DU_SITE } from '../content/site';
+import '../styles/pages.css';
+
+export function getStaticPaths() {
+  return PAGES_CONCOURS.map((infos) => ({ params: { concours: infos.page.chemin.replaceAll('/', '') }, props: { infos } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { infos } = Astro.props;
+const { page, sections, erreurs } = infos;
+const cpe = estPageCpe(infos);
+const regles = reglesDeLaPage(infos);
+const libelleSources = (n: number) => (n > 1 ? 'Sources' : 'Source');
+---
+
+<Base titre={page.titre} description={page.description} chemin={page.chemin}>
+  <div class="p-page p-page--document">
+    <h1 class="p-titre">{infos.h1}</h1>
+    <p class="p-chapo">{infos.chapo}</p>
+    <p class="p-maj">Mis à jour le {MISE_A_JOUR}.</p>
+
+    <section class="p-section" aria-labelledby="en-bref">
+      <h2 id="en-bref">Les règles en bref</h2>
+      <table class="p-tableau">
+        <tbody>
+          {
+            lignesEnBref(cpe).map((ligne) => (
+              <tr>
+                <th scope="row">{ligne.regle}</th>
+                <td>{ligne.valeur}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="p-aide">Sources&nbsp;: <ListeSources sources={sourcesEnBref(cpe)} /></p>
+    </section>
+
+    <section class="p-section" aria-labelledby="regles">
+      <h2 id="regles">Chaque règle et sa source</h2>
+      <p class="p-groupe__intro">
+        {
+          cpe
+            ? 'Quand ni la page du concours ni le rapport du jury n’en parlent, la règle vient des textes ou des jurys d’autres concours\u00A0: sa source l’indique.'
+            : 'Chaque règle cite sa source\u00A0: un texte officiel ou un rapport de jury.'
+        }
+      </p>
+      <ul class="p-regles">
+        {
+          regles.map((id) => {
+            const sources = sourcesDeLaRegle(id, infos);
+            const precision = cpe ? PRECISIONS_CPE[id] : undefined;
+            return (
+              <li class="p-regle" id={id}>
+                <h3 class="p-regle__titre">
+                  <span class="p-regle__id">{id}</span>
+                  {TEXTES_REGLES[id].libelle}
+                </h3>
+                <p class="p-regle__enonce">{EXPLICATIONS[id].regle}</p>
+                <dl class="p-regle__details">
+                  <div>
+                    <dt>{libelleSources(sources.length)}</dt>
+                    <dd>
+                      <ListeSources sources={sources} />
+                    </dd>
+                  </div>
+                  {precision && (
+                    <div>
+                      <dt>Précision</dt>
+                      <dd>{precision}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>Contrôle</dt>
+                    <dd>
+                      <a href={`${PAGES_DU_SITE.regles.chemin}#${id}`}>Ce que vérifie l’outil ({id})</a>
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <section class="p-section" aria-labelledby="sections">
+      <h2 id="sections">{sections.titre}</h2>
+      <p class="p-groupe__intro">{sections.intro}</p>
+      <ul class="p-regles">
+        {
+          sections.points.map((point) => (
+            <li class="p-regle">
+              <p class="p-regle__enonce">{point.texte}</p>
+              <p class="p-aide">
+                {libelleSources(point.sources.length)}&nbsp;: <ListeSources sources={point.sources} />
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        sections.voirAussi && (
+          <div class="p-prose p-voir-aussi">
+            <p>Les particularités de chaque section sont celles du concours public&nbsp;:</p>
+            <ul>
+              {sections.voirAussi.map((autre) => {
+                const lien = PAGES_CONCOURS.find((candidate) => candidate.page === autre);
+                return (
+                  <li>
+                    <a href={autre.chemin}>{lien?.lien ?? autre.titre}</a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )
+      }
+    </section>
+
+    <section class="p-section" aria-labelledby="erreurs">
+      <h2 id="erreurs">Les erreurs que relèvent les jurys</h2>
+      <p class="p-groupe__intro">
+        {erreurs.intro.texte}{' '}
+        {libelleSources(erreurs.intro.sources.length)}&nbsp;: <ListeSources sources={erreurs.intro.sources} />.
+      </p>
+      <ul class="p-regles">
+        {
+          erreurs.points.map((point) => (
+            <li class="p-regle">
+              <p class="p-regle__enonce">{point.texte}</p>
+              <p class="p-aide">
+                {libelleSources(point.sources.length)}&nbsp;: <ListeSources sources={point.sources} />
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="p-section" aria-labelledby="sources">
+      <h2 id="sources">Sources</h2>
+      <div class="p-prose">
+        <ul>
+          {
+            sourcesDeLaPage(infos).map((source) => (
+              <li>
+                <a class="p-source" href={source.url}>
+                  {source.libelle}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="p-aide">
+          Les règles sont reformulées d’après ces textes, qui font foi. Le contenu de devenirenseignant.gouv.fr est
+          réutilisé sous licence ouverte Etalab&nbsp;2.0, avec mention de la source. Toutes les règles, avec ce que
+          vérifie l’outil, sont sur la page <a href={PAGES_DU_SITE.regles.chemin}>{PAGES_DU_SITE.regles.titre}</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="p-section p-panneau p-fin" aria-label="Vérifier mon dossier">
+      <p>Vérifiez ces règles sur votre PDF, sans l’envoyer.</p>
+      <a class="v-bouton v-bouton--principal" href={PAGES_DU_SITE.verifier.chemin}>Vérifier mon dossier</a>
+    </section>
+  </div>
+</Base>

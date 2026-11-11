@@ -46,6 +46,8 @@ src/
     index.astro               page d'accueil
     verifier.astro            le vérificateur
     regles.astro              les règles officielles, avec sources
+    [concours].astro          une page par concours : /capes-interne/, /caplp-interne/,
+                              /capet-interne/, /caer/, /cpe-interne/
     confidentialite.astro
     mentions-legales.astro
     404.astro
@@ -65,6 +67,7 @@ src/
                               tous les textes des règles en un seul endroit
     site.ts                   identité du site : nom, adresse, éditeur, hébergeur,
                               formulaire d'inscription, pages publiques
+    pages-concours.fr.ts      textes et sources des pages par concours
 tests/
   fixtures/                   PDF réels exportés depuis Word ou LibreOffice
   rules/*.test.ts

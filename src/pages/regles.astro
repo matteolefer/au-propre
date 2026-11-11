@@ -3,34 +3,13 @@ import Base from '../layouts/Base.astro';
 import InscriptionCompacte from '../components/pages/InscriptionCompacte.astro';
 import ListeSources from '../components/pages/ListeSources.astro';
 import { pointsChecklist } from '../content/checklist.fr';
-import { EXPLICATIONS, GROUPES_REGLES, R04, R12, R13, SOURCES, TEXTES_REGLES, type IdRegleExpliquee } from '../content/rules.fr';
+import { lignesEnBref, PAGES_CONCOURS, sourcesEnBref } from '../content/pages-concours.fr';
+import { EXPLICATIONS, GROUPES_REGLES, PRECISIONS_CPE, SOURCES, TEXTES_REGLES } from '../content/rules.fr';
 import { PAGES_DU_SITE } from '../content/site';
 import '../styles/pages.css';
 
 const page = PAGES_DU_SITE.regles;
-
-const enBref: { regle: string; valeur: string }[] = [
-  { regle: 'Première partie (parcours)', valeur: '2 pages au plus' },
-  { regle: 'Seconde partie (analyse)', valeur: '6 pages au plus' },
-  { regle: 'Annexes', valeur: 'Facultatives, 1 ou 2 exemples, 10 pages au plus' },
-  { regle: 'Police', valeur: 'Arial 11' },
-  { regle: 'Interligne', valeur: 'Simple' },
-  { regle: 'Format', valeur: 'A4 (21 × 29,7 cm)' },
-  { regle: 'Marges gauche et droite', valeur: '2,5 cm' },
-  { regle: 'En-tête et pied de page', valeur: '1,25 cm du bord' },
-  { regle: 'Paragraphes', valeur: 'Sans retrait' },
-  { regle: 'Fichier', valeur: 'Un seul PDF, nommé à vos nom et prénom' },
-  { regle: 'Dépôt', valeur: 'Dans Cyclades, rubrique « Mes justificatifs », au plus tard le jeudi 3 décembre 2026 à 23 h 59' },
-];
-const sourcesEnBref = [SOURCES.S1, SOURCES.S2, SOURCES.S3, SOURCES.S4];
-
-/** Précision propre au concours de CPE, affichée sous la règle. */
-const precisionsCpe: Partial<Record<IdRegleExpliquee, string>> = {
-  R04: R04.consequenceCpe.trim(),
-  R12: R12.mentionCpe.trim(),
-  R13: R13.mentionCpe.trim(),
-};
-
+const enBref = lignesEnBref(false);
 
 const checklist = pointsChecklist({ sansDiscipline: false, pagesAnnexesEnImage: [] });
 const toutesLesSources = Object.values(SOURCES);
@@ -51,6 +30,7 @@ const toutesLesSources = Object.values(SOURCES);
     <nav aria-label="Sommaire de la page">
       <ul class="p-sommaire">
         <li><a href="#en-bref">En bref</a></li>
+        <li><a href="#votre-concours">Votre concours</a></li>
         {
           GROUPES_REGLES.map((groupe) => (
             <li>
@@ -78,8 +58,25 @@ const toutesLesSources = Object.values(SOURCES);
           }
         </tbody>
       </table>
-      <p class="p-aide">Sources&nbsp;: <ListeSources sources={sourcesEnBref} /></p>
+      <p class="p-aide">Sources&nbsp;: <ListeSources sources={sourcesEnBref(false)} /></p>
       <InscriptionCompacte />
+    </section>
+
+    <section class="p-section" aria-labelledby="votre-concours">
+      <h2 id="votre-concours">Votre concours</h2>
+      <p class="p-groupe__intro">
+        Les mêmes règles, concours par concours, avec ce qui varie selon la section et les erreurs que relèvent les
+        jurys.
+      </p>
+      <ul class="p-prose">
+        {
+          PAGES_CONCOURS.map((infos) => (
+            <li>
+              <a href={infos.page.chemin}>{infos.lien}</a>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
     {
@@ -91,7 +88,7 @@ const toutesLesSources = Object.values(SOURCES);
             {groupe.regles.map((id) => {
               const explication = EXPLICATIONS[id];
               const textes = TEXTES_REGLES[id];
-              const precision = precisionsCpe[id];
+              const precision = PRECISIONS_CPE[id];
               return (
                 <li class="p-regle" id={id}>
                   <h3 class="p-regle__titre">

@@ -2,9 +2,9 @@
 
 Mis à jour le 11 novembre 2026. Objectif : V1 en ligne sous 48 heures (prévue vers le 10 novembre 2026), dépôt des dossiers au plus tard le 3 décembre 2026 à 23 h 59.
 
-**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`.
+**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre).
 
-**Tests** : 531 tests Vitest, 221 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 12 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
+**Tests** : 561 tests Vitest, 285 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 12 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
 
 ## Étape 1 : terminée
 
@@ -648,6 +648,47 @@ Lancement visé sous 48 heures : pas de formulaire natif, le lien vers le formul
   - Les tests de production envoient l'en-tête Accept d'un navigateur.
   - L'éditeur passe Web Analytics en « Enable with JS Snippet installation ».
 
+## Pages par concours : terminées
+
+Une page par concours visé, pour le référencement (demandé le 11 novembre 2026, plan validé). SPEC §9 et l'architecture de CLAUDE.md mis à jour.
+
+**Adresses**
+
+- https://au-propre.fr/capes-interne/
+- https://au-propre.fr/caplp-interne/
+- https://au-propre.fr/capet-interne/
+- https://au-propre.fr/caer/ (CAER-CAPES, CAER-CAPLP, CAER-CAPET)
+- https://au-propre.fr/cpe-interne/
+
+**Fichiers**
+
+- `src/pages/[concours].astro` : une seule route, qui produit les 5 pages au build.
+- `src/content/pages-concours.fr.ts` : textes et sources de chaque page, tableau « En bref » (partagé avec `/regles/`, date de dépôt tirée de `session.ts`), règles affichées et leurs sources.
+- `src/content/site.ts` : les 5 pages dans `PAGES_DU_SITE`, donc dans le sitemap et dans les tests qui parcourent toutes les pages (titre, description, adresse canonique, typographie, thème clair, en-têtes en production).
+- `src/content/rules.fr.ts` : `PRECISIONS_CPE` (R04, R12, R13), partagé par `/regles/` et la page du CPE.
+- `/regles/` : section « Votre concours » (et dans le sommaire), avec un lien vers chaque page.
+- Pied de page de tout le site : « Par concours », 5 liens, page courante signalée.
+
+**Contenu de chaque page**
+
+- h1 ciblé (« Dossier RAEP CAPES interne 2027 : les règles de forme à respecter ») et titre d'onglet court (« Dossier RAEP CAPES interne 2027 : règles de forme – Au propre », 61 caractères).
+- Les règles en bref, puis chaque règle avec son énoncé, ses sources et un lien vers son contrôle sur `/regles/#Rxx`. R18 seulement sur les pages CAPES et CAER (l'histoire-géographie est une discipline de ces concours). Page du CPE : sources du CPE (S10, S11) et précisions de R04, R12, R13, comme dans le rapport.
+- Ce qui varie selon la section, avec une source par point :
+  - CAPES : documentation et éducation musicale sans RAEP (S2, S3), lettres classiques (S1), histoire-géographie (S5), lettres (S8), arts plastiques (S7) ;
+  - CAPLP : métiers de l'alimentation sans RAEP (S2) ;
+  - CAER : épreuves identiques au concours public (S1), avec un renvoi vers les trois pages correspondantes ;
+  - CPE : constats du rapport du jury 2026 (S11).
+- Les erreurs relevées par les jurys : rapports du CAPES interne (S5 à S9) ; rapport du CPE pour sa page (S11). Pour le CAPLP et le CAPET, la page dit que les constats viennent des jurys du CAPES interne.
+- Bouton « Vérifier mon dossier », liste des sources de la page.
+
+**Vérifié sur les pages officielles le 11 novembre 2026**
+
+- S2 (mars 2026) : « Capes sauf pour les sections documentation et éducation musicale et chant choral, Capet, CAPLP sauf pour la section métiers de l'alimentation ».
+- S1 (octobre 2025) : épreuves du CAER identiques à celles du public ; en lettres classiques, dossier sur le français ou une langue ancienne, au choix à l'inscription.
+- S3 : le calendrier ne couvre **pas** le CPE (agrégation, CAPES, CAPET, CAPEPS, CAPLP seulement). La page du CPE ne donne donc pas de date de dépôt. Les pages du ministère sur le CPE (S10, page des concours de CPE) et la note de service (S4) refusent la lecture automatique (403).
+
+**Tests** : `tests/content/pages-concours.test.ts` (5 adresses, chaque concours du vérificateur couvert une fois, chaque point sourcé par une source de `SOURCES`, R18, sources du CPE, pas de date ni de S3 pour le CPE, typographie, mots interdits) ; `tests/e2e/pages.spec.ts` (h1, règles sourcées, lien vers le vérificateur, section de `/regles/`, pied de page) ; pages ajoutées aux tests d'échelle et de réseau.
+
 ## Décisions prises
 
 | Date | Décision | Raison |
@@ -724,6 +765,10 @@ Lancement visé sous 48 heures : pas de formulaire natif, le lien vers le formul
 | 11/11/2026 | Complément `for await` sur `ReadableStream` dans le Worker (`flux-iterables.ts`), et cause des échecs inattendus écrite dans la console | Safari 18 ne parcourt pas les flux ; pdf.js 6 le suppose. La console reste sur l'ordinateur et aide à comprendre une erreur propre à un navigateur |
 | 11/11/2026 | `script-src` limité au fichier exact `https://static.cloudflareinsights.com/beacon.min.js` ; tests de production avec l'en-tête Accept d'un navigateur | En ligne, la configuration automatique de Web Analytics ajoutait sa balise à toutes les pages, vérificateur compris, seulement pour les navigateurs. La politique la bloque désormais, quel que soit le réglage |
 | 11/11/2026 | Jeton Web Analytics renseigné ; balise du site en `defer` (demandé) | Le tableau de bord propose `type="module"` : même script et même jeton, la balise déjà testée est gardée |
+| 11/11/2026 | Pages par concours : h1 long (« … : les règles de forme à respecter »), titre d'onglet court (« … : règles de forme ») (validé) | Le titre long dépassait la limite de 65 caractères de l'onglet, vérifiée par `site.test.ts` |
+| 11/11/2026 | Pages du CAPLP et du CAPET : erreurs tirées des rapports de jury du CAPES interne, signalées comme telles (validé) | Aucun rapport de jury de ces concours n'a été lu en entier ; les règles de forme sont communes (S2) |
+| 11/11/2026 | Page du CPE sans date de dépôt : « Avant la date limite indiquée dans votre espace Cyclades » | Le calendrier S3 ne couvre pas le CPE ; aucune page officielle du CPE n'a pu être lue (403) |
+| 11/11/2026 | Une seule route `[concours].astro` ; l'année reste écrite en clair dans `site.ts` | `site.ts` est lu par Playwright, qui ne charge pas les imports sans extension ; un test Vitest compare les titres à `SESSION.annee` |
 
 **Couleurs ajustées** (30/10). *En partie remplacé le 31/10 : le bleu de DESIGN.md (`#0075de`, `#005fb8`, `#e6f3fe`) a laissé la place au bleu encre `#1E4A9A` et à sa teinte `#E8EEF8`, et le fond `#f6f5f4` au papier `#FBFAF7` (voir « Identité visuelle » et « Un site plus chaleureux »). Le texte secondaire `#615d59` et les couleurs d'état restent en vigueur.*
 
@@ -740,6 +785,8 @@ Lancement visé sous 48 heures : pas de formulaire natif, le lien vers le formul
   - `theme-color` `#191919` ;
   - couleurs d'état sombres vérifiées en AA ;
   - impression toujours en clair.
+- **Pages par concours, points propres au CAPLP et au CAPET** : lire un rapport de jury récent du CAPLP interne et du CAPET interne pour ajouter des points propres à ces concours. Ce sont de nouvelles sources, à valider et à ajouter à SPEC §10 avant de s'en servir.
+- **Lien qui présélectionne le concours** dans le vérificateur depuis chaque page par concours (par exemple `/verifier/?concours=cpe-interne`). Touche l'îlot React (`Parametres.tsx`).
 
 ## Points en suspens
 
@@ -754,7 +801,8 @@ Lancement visé sous 48 heures : pas de formulaire natif, le lien vers le formul
 
 - Brevo : lieu d'hébergement des données non vérifié (sa politique est une page en JavaScript, illisible par l'outil) ; la page ne dit que « société française ». Le mentionner seulement avec une source.
 - S10 : la page refuse la lecture automatique (403). Les sources du CPE reposent sur la décision validée et sur le rapport S11, relu.
-- La date de clôture est encore écrite en dur ailleurs que dans `session.ts` : accueil, vérificateur, page des règles, checklist. À rattacher avant la session 2028.
+- La date de clôture est encore écrite en dur ailleurs que dans `session.ts` : accueil, vérificateur, checklist (la page des règles la tire désormais de `session.ts`). L'année 2027 est aussi écrite dans les titres de `site.ts`. À rattacher avant la session 2028.
+- **CPE et calendrier S3** : le calendrier S3 ne couvre pas le CPE (vérifié le 11 novembre). Pourtant, pour un candidat au CPE, la checklist du rapport cite S3 pour la date de dépôt (« jeudi 3 décembre 2026 à 23 h 59 ») et pour la couverture, et R01 cite S2 et S3, deux pages qui ne nomment pas le CPE. La page `/regles/` donne aussi la date avec S3 pour tous les concours. Des sites syndicaux annoncent la même date pour le CPE, mais aucune page officielle n'a pu être lue (403). À trancher : trouver la source officielle du CPE, ou adapter ces textes pour le CPE.
 
 **Fixtures à ajouter** (voir `tests/fixtures/README.md`)
 
@@ -784,5 +832,6 @@ Lancement visé sous 48 heures : pas de formulaire natif, le lien vers le formul
 
 1. Premier passage de la CI après le push du 11 novembre, avec WebKit pour la première fois, puis premier déploiement.
 2. Domaine personnalisé, `www`, règles de redirection (http vers https, www vers le domaine), variable `PRODUCTION_ACTIVE`, puis `npm run test:prod`.
-3. Vérifications à la main : Safari, Lighthouse, Search Console, e-mails, statistiques côté serveur.
-4. Après le lancement : campagne de rappel du 1er décembre à 18 h et retrait de la liste « Rappel » du formulaire Brevo, guide de l'oral en janvier, formulaire natif, renouvellement du jeton avant le 30 juin 2027.
+3. Vérifications à la main : Safari, Lighthouse, Search Console (dont la demande d'indexation des 5 pages par concours), e-mails, statistiques côté serveur.
+4. Trancher le point « CPE et calendrier S3 » (Points en suspens).
+5. Après le lancement : campagne de rappel du 1er décembre à 18 h et retrait de la liste « Rappel » du formulaire Brevo, guide de l'oral en janvier, formulaire natif, renouvellement du jeton avant le 30 juin 2027.

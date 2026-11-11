@@ -120,6 +120,38 @@ export const PAGES_DU_SITE = {
     description:
       'Pages, Arial 11, interligne, marges, annexes, couverture, nom du fichier\u00A0: les règles du dossier RAEP 2027 expliquées, avec leurs sources.',
   },
+  // Une page par concours, pour le référencement : textes dans pages-concours.fr.ts. Année de la
+  // session écrite en clair, comme ailleurs dans ce fichier sans dépendance (lu par Playwright).
+  capesInterne: {
+    chemin: '/capes-interne/',
+    titre: 'Dossier RAEP CAPES interne 2027\u00A0: règles de forme',
+    description:
+      'Pages, Arial 11, marges, annexes\u00A0: les règles de forme du dossier RAEP du CAPES interne 2027, avec leurs sources et les erreurs relevées par les jurys.',
+  },
+  caplpInterne: {
+    chemin: '/caplp-interne/',
+    titre: 'Dossier RAEP CAPLP interne 2027\u00A0: règles de forme',
+    description:
+      'Pages, Arial 11, marges, annexes\u00A0: les règles de forme du dossier RAEP du CAPLP interne 2027, avec leurs sources et les erreurs à éviter.',
+  },
+  capetInterne: {
+    chemin: '/capet-interne/',
+    titre: 'Dossier RAEP CAPET interne 2027\u00A0: règles de forme',
+    description:
+      'Pages, Arial 11, marges, annexes\u00A0: les règles de forme du dossier RAEP du CAPET interne 2027, avec leurs sources et les erreurs à éviter.',
+  },
+  caer: {
+    chemin: '/caer/',
+    titre: 'Dossier RAEP CAER 2027\u00A0: règles de forme',
+    description:
+      'CAER-CAPES, CAER-CAPLP, CAER-CAPET\u00A0: les règles de forme du dossier RAEP 2027 de l’enseignement privé, avec leurs sources.',
+  },
+  cpeInterne: {
+    chemin: '/cpe-interne/',
+    titre: 'Dossier RAEP CPE interne 2027\u00A0: règles de forme',
+    description:
+      'Pages, Arial 11, marges, annexes\u00A0: les règles de forme du dossier RAEP du concours interne de CPE 2027, avec leurs sources.',
+  },
   confidentialite: {
     chemin: '/confidentialite/',
     titre: 'Confidentialité',

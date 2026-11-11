@@ -3,6 +3,7 @@
 import '@fontsource/source-serif-4/latin-600.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import { PAGES_CONCOURS } from '../content/pages-concours.fr';
 import { PAGES_DU_SITE, SITE, statistiquesActives, titreDOnglet, urlAbsolue } from '../content/site';
 
 interface Props {
@@ -35,6 +36,7 @@ const liensPied = [
   { chemin: PAGES_DU_SITE.confidentialite.chemin, libelle: 'Confidentialité' },
   { chemin: PAGES_DU_SITE.mentionsLegales.chemin, libelle: 'Mentions légales' },
 ];
+const liensConcours = PAGES_CONCOURS.map((infos) => ({ chemin: infos.page.chemin, libelle: infos.nom }));
 ---
 
 <!doctype html>
@@ -110,6 +112,20 @@ const liensPied = [
         <ul class="pied__liens">
           {
             liensPied.map((lien) => (
+              <li>
+                <a href={lien.chemin} aria-current={lien.chemin === chemin ? 'page' : undefined}>
+                  {lien.libelle}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <nav class="pied__concours" aria-labelledby="pied-concours">
+        <p class="pied__titre" id="pied-concours">Par concours</p>
+        <ul class="pied__liens">
+          {
+            liensConcours.map((lien) => (
               <li>
                 <a href={lien.chemin} aria-current={lien.chemin === chemin ? 'page' : undefined}>
                   {lien.libelle}
@@ -239,8 +255,23 @@ const liensPied = [
     color: var(--color-text-muted);
   }
 
-  .pied__liens a:hover {
+  .pied__liens a:hover,
+  .pied__liens a[aria-current='page'] {
     color: var(--color-text);
+  }
+
+  .pied__concours {
+    margin-top: var(--spacing-16);
+  }
+
+  .pied__titre {
+    margin: 0;
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .pied__concours .pied__liens {
+    margin-top: var(--spacing-4);
   }
 
   @media print {

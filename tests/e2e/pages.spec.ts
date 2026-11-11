@@ -8,6 +8,18 @@ import { erreursTypographiques } from '../helpers/typographie.ts';
 import { allerAuRapport, attendreSansDefilementHorizontal, cheminFixture } from './outils.ts';
 
 const PAGES = Object.values(PAGES_DU_SITE);
+
+/**
+ * Pages par concours, telles que les décrit src/content/pages-concours.fr.ts (non importable ici :
+ * ses imports sans extension ne se chargent pas dans Playwright). R18 seulement avec l'histoire-géographie.
+ */
+const PAGES_CONCOURS = [
+  { chemin: '/capes-interne/', nom: 'CAPES interne', lien: 'Le dossier RAEP du CAPES interne', r18: true, cpe: false },
+  { chemin: '/caplp-interne/', nom: 'CAPLP interne', lien: 'Le dossier RAEP du CAPLP interne', r18: false, cpe: false },
+  { chemin: '/capet-interne/', nom: 'CAPET interne', lien: 'Le dossier RAEP du CAPET interne', r18: false, cpe: false },
+  { chemin: '/caer/', nom: 'CAER', lien: 'Le dossier RAEP des CAER (enseignement privé)', r18: true, cpe: false },
+  { chemin: '/cpe-interne/', nom: 'CPE interne', lien: 'Le dossier RAEP du concours interne de CPE', r18: false, cpe: true },
+];
 const INDEPENDANCE = 'Outil indépendant, non affilié au ministère de l’Éducation nationale.';
 
 for (const infos of PAGES) {
@@ -69,6 +81,63 @@ test('navigation : page courante signalée, pied de page complet', async ({ page
     await expect(pied.getByRole('link', { name: nom })).toBeVisible();
   }
 });
+
+test('pied de page : les 5 pages par concours, sur toutes les pages, page courante signalée', async ({ page }) => {
+  for (const chemin of ['/', '/verifier/', '/regles/', '/cpe-interne/']) {
+    await page.goto(chemin);
+    const concours = page.getByRole('contentinfo').getByRole('navigation', { name: 'Par concours' });
+    await expect(concours.getByRole('link')).toHaveCount(PAGES_CONCOURS.length);
+    for (const infos of PAGES_CONCOURS) {
+      const lien = concours.getByRole('link', { name: infos.nom, exact: true });
+      await expect(lien).toHaveAttribute('href', infos.chemin);
+      if (infos.chemin === chemin) await expect(lien).toHaveAttribute('aria-current', 'page');
+      else await expect(lien).not.toHaveAttribute('aria-current', 'page');
+    }
+  }
+});
+
+test('règles : la section « Votre concours » mène aux 5 pages par concours', async ({ page }) => {
+  await page.goto('/regles/');
+  await expect(page.getByRole('navigation', { name: 'Sommaire de la page' }).getByRole('link', { name: 'Votre concours' })).toHaveAttribute(
+    'href',
+    '#votre-concours',
+  );
+  const section = page.locator('#votre-concours').locator('..');
+  for (const infos of PAGES_CONCOURS) {
+    await expect(section.getByRole('link', { name: infos.lien, exact: true })).toHaveAttribute('href', infos.chemin);
+  }
+});
+
+for (const infos of PAGES_CONCOURS) {
+  test(`${infos.chemin} : h1 ciblé, règles sourcées, erreurs des jurys, lien vers le vérificateur`, async ({ page }) => {
+    await page.goto(infos.chemin);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Dossier RAEP ${infos.nom} 2027\u00A0: les règles de forme à respecter`);
+    const regles = Array.from({ length: 19 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`).filter((id) => id !== 'R18' || infos.r18);
+    await expect(page.locator('li.p-regle[id^="R"]')).toHaveCount(regles.length);
+    for (const id of regles) {
+      const regle = page.locator(`#${id}`);
+      await expect(regle.locator('a.p-source').first()).toHaveAttribute('href', /^https:\/\//);
+      await expect(regle.getByRole('link', { name: `Ce que vérifie l’outil (${id})` })).toHaveAttribute('href', `/regles/#${id}`);
+    }
+    await expect(page.locator('#R18')).toHaveCount(infos.r18 ? 1 : 0);
+    const erreurs = page.locator('#erreurs').locator('..');
+    expect(await erreurs.locator('li.p-regle').count()).toBeGreaterThan(0);
+    for (const point of await erreurs.locator('li.p-regle').all()) {
+      await expect(point.locator('a.p-source').first()).toHaveAttribute('href', /^https:\/\//);
+    }
+    const enBref = page.locator('#en-bref').locator('..');
+    if (infos.cpe) {
+      // Le calendrier S3 ne couvre pas le CPE : ni date de dépôt ni source S3 dans le tableau.
+      await expect(enBref).not.toContainText('décembre');
+      await expect(enBref.getByRole('link', { name: 'Rapport de jury CPE interne 2026' })).toBeVisible();
+    } else {
+      await expect(enBref).toContainText('au plus tard le jeudi 3\u00A0décembre 2026 à 23\u00A0h\u00A059');
+    }
+    const bouton = page.getByRole('main').getByRole('link', { name: 'Vérifier mon dossier' });
+    await expect(bouton).toHaveAttribute('href', '/verifier/');
+    await expect(page.getByRole('main').getByRole('link', { name: PAGES_DU_SITE.regles.titre })).toHaveAttribute('href', '/regles/');
+  });
+}
 
 test('lien d’évitement : premier élément atteint au clavier, il mène au contenu', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Parcours clavier testé sur ordinateur');

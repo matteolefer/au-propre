@@ -301,6 +301,11 @@ ul.p-prose {
   }
 }
 
+/* Pages par concours : renvoi vers les pages du concours public (CAER). */
+.p-voir-aussi {
+  margin-top: var(--spacing-24);
+}
+
 /* --- Petits écrans ---------------------------------------------------------------- */
 
 @media (max-width: 40rem) {

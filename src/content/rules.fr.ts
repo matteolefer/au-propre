@@ -705,6 +705,13 @@ export const TEXTES_REGLES = {
   R01, R02, R03, R04, R05, R06, R07, R08, R09, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19,
 } as const satisfies Record<IdRegleExpliquee, { libelle: string; sources: readonly Source[] }>;
 
+/** Précisions propres au concours de CPE, affichées sous la règle (page des règles, page du CPE). */
+export const PRECISIONS_CPE: Partial<Record<IdRegleExpliquee, string>> = {
+  R04: R04.consequenceCpe.trim(),
+  R12: R12.mentionCpe.trim(),
+  R13: R13.mentionCpe.trim(),
+};
+
 /** Groupes de la page « Les règles officielles du RAEP », dans l'ordre d'affichage. */
 export const GROUPES_REGLES: readonly { id: string; titre: string; intro: string; regles: readonly IdRegleExpliquee[] }[] = [
   {

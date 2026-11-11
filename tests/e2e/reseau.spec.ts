@@ -65,7 +65,7 @@ test('pages de contenu : seule requête vers un autre site, la balise de statist
   page.on('request', (requete) => requetes.push(requete));
   // La balise de Cloudflare est servie vide : le test ne dépend pas du réseau et n'envoie rien.
   await page.route(SITE.statistiques.script, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
-  for (const chemin of ['/', '/regles/', '/confidentialite/', '/mentions-legales/', '/page-inexistante/']) {
+  for (const chemin of ['/', '/regles/', '/caer/', '/confidentialite/', '/mentions-legales/', '/page-inexistante/']) {
     await page.goto(chemin);
     await page.waitForLoadState('networkidle');
     const balise = page.locator(`script[src="${SITE.statistiques.script}"]`);

@@ -101,6 +101,7 @@ Les seuils marqués « approximatif » doivent être calibrés sur les fichiers 
 - Accueil.
 - Vérificateur.
 - « Les règles officielles du RAEP » : chaque règle, expliquée simplement, avec sa source. Page utile aux candidats et au référencement.
+- Une page par concours visé (ajout du 11 novembre 2026), pour le référencement : `/capes-interne/`, `/caplp-interne/`, `/capet-interne/`, `/caer/` (CAER-CAPES, CAER-CAPLP, CAER-CAPET), `/cpe-interne/`. Chaque page : un titre ciblé, les règles de forme avec leurs sources (celles du CPE sur sa page), ce qui varie selon la section, les erreurs relevées par les jurys, un lien vers le vérificateur. Aucune règle propre à une page sans source : quand un concours n'a pas de rapport de jury lu en entier (CAPLP, CAPET), la page reprend les constats des jurys du CAPES interne et le dit. Les pages sont reliées depuis « Les règles officielles du RAEP » et depuis le pied de page de tout le site (« Par concours »).
 - Confidentialité : ce qui est traité, où, ce qui n'est jamais collecté, et l'inscription facultative par e-mail (Brevo) quand elle est active.
 - Mentions légales.
 - Page 404.
