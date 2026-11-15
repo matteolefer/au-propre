@@ -1,10 +1,11 @@
 /**
- * Inscription facultative par e-mail (SPEC §4.5) : encart mis en évidence juste
- * après le résumé du rapport, bandeau de rappel une fois par visite, formulaire
- * natif. Rien ne part vers un autre site avant le clic sur « M’inscrire ».
+ * Inscription facultative par e-mail (SPEC §4.5) : un seul champ, l'envoi vaut
+ * consentement. Encart mis en évidence juste après le résumé du rapport, bandeau
+ * avec le même formulaire une fois par visite, version de la page des règles.
+ * Rien ne part vers un autre site avant l'envoi du formulaire.
  * Brevo est simulé : aucun test n'envoie de vraie inscription.
  */
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
 import { inscriptionActive, SITE } from '../../src/content/site.ts';
 import { allerAuRapport, cheminFixture, confirmerDecoupage, lireJusquAuDecoupage, remplirParametres } from './outils.ts';
 
@@ -12,12 +13,11 @@ test.skip(!inscriptionActive(), 'Adresse du formulaire non renseignée');
 
 const ADRESSE_ENVOI = `${SITE.inscription.formulaireUrl}?isAjax=1`;
 const ORIGINE_BREVO = new URL(SITE.inscription.formulaireUrl || 'https://exemple.invalid').origin;
-const QUESTION = 'Voulez-vous un rappel avant la clôture du 3 décembre ?';
-const CONFIRMATION =
-  'Merci ! Un e-mail de confirmation vient de vous être envoyé : cliquez sur le lien qu’il contient pour valider votre inscription.';
-const RAPPEL = 'Un rappel avant la clôture du 3 décembre';
-const NOUVEAUTES = /^Les nouveautés d’Au propre/;
-const CONSENTEMENT = /^J’accepte de recevoir les e-mails d’Au propre/;
+const QUESTION = 'Voulez-vous un rappel avant la clôture du 3\u00A0décembre\u202F?';
+const CONFIRMATION = 'C’est noté\u202F! Un e-mail de confirmation vient de vous être envoyé.';
+const NOUVEAUTES = 'Recevoir aussi les nouveautés d’Au propre (relecture critique, sessions suivantes)';
+const ERREUR_ADRESSE = 'Saisissez une adresse e-mail complète, avec un @ suivi du nom de domaine.';
+const { listes } = SITE.inscription;
 
 /** Juste avant et juste à l'heure de l'envoi du rappel (SESSION.rappel : 1er décembre 2026, 18 h à Paris). */
 const AVANT_ENVOI = new Date('2026-12-01T16:59:00Z');
@@ -25,6 +25,10 @@ const ENVOI = new Date('2026-12-01T17:00:00Z');
 
 function bandeau(page: Page) {
   return page.getByRole('region', { name: QUESTION });
+}
+
+function adresse(zone: Locator) {
+  return zone.getByLabel('Votre adresse e-mail');
 }
 
 /** Brevo simulé : enregistre chaque envoi et répond comme le vrai service (JSON, CORS). */
@@ -61,15 +65,29 @@ function champsEnvoyes(requete: Request): [string, string][] {
   return [...corps.matchAll(/name="([^"]+)"\r\n\r\n([^\r]*)\r\n/g)].map((m) => [m[1] ?? '', m[2] ?? '']);
 }
 
-test('bandeau après le premier rapport : non modal, « Non merci » le ferme, rien n’est stocké', async ({ page }) => {
+/** Le seul envoi enregistré. */
+function seulEnvoi(envois: readonly Request[]): Request {
+  expect(envois).toHaveLength(1);
+  const [envoi] = envois;
+  if (!envoi) throw new Error('aucun envoi');
+  return envoi;
+}
+
+test('bandeau après le premier rapport : la question et le formulaire, « Non merci » aussi visible que l’envoi', async ({ page }) => {
   await page.clock.setFixedTime(AVANT_ENVOI);
   await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
   const panneau = bandeau(page);
   await expect(panneau).toBeVisible();
-  // Deux boutons de même importance (même style).
-  await expect(panneau.getByRole('button')).toHaveText(['Oui, me le rappeler', 'Non merci']);
-  const classes = await panneau.getByRole('button').evaluateAll((boutons) => boutons.map((b) => b.className));
+  await expect(adresse(panneau)).toBeVisible();
+  await expect(panneau.getByRole('checkbox', { name: NOUVEAUTES })).not.toBeChecked();
+  await expect(panneau).toContainText('Un e-mail le 1er\u00A0décembre, désinscription en un clic.');
+  // Refuser est aussi simple qu'accepter : deux vrais boutons, même style, même hauteur.
+  const boutons = panneau.getByRole('button');
+  await expect(boutons).toHaveText(['Recevoir le rappel', 'Non merci']);
+  const classes = await boutons.evaluateAll((liste) => liste.map((b) => b.className));
   expect(new Set(classes)).toEqual(new Set(['v-bouton v-bouton--secondaire']));
+  const hauteurs = await boutons.evaluateAll((liste) => liste.map((b) => b.getBoundingClientRect().height));
+  expect(hauteurs[0]).toBe(hauteurs[1]);
   // Non modal : le focus reste sur le titre du rapport, une marge réserve sa place en bas de la page.
   await expect(page.getByRole('heading', { name: 'Rapport de vérification' })).toBeFocused();
   const hauteur = (await panneau.boundingBox())?.height ?? 0;
@@ -86,12 +104,45 @@ test('bandeau après le premier rapport : non modal, « Non merci » le ferme, r
   await expect(page.getByRole('heading', { name: 'À vérifier vous-même' })).toBeVisible();
 });
 
-test('bandeau : la touche Échap le ferme', async ({ page }) => {
+test('bandeau : Échap le ferme, mais pas pendant la saisie d’une adresse', async ({ page }) => {
   await page.clock.setFixedTime(AVANT_ENVOI);
   await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
+  await adresse(bandeau(page)).fill('prenom');
+  await page.keyboard.press('Escape');
   await expect(bandeau(page)).toBeVisible();
+  await page.getByRole('heading', { name: 'Rapport de vérification' }).focus();
   await page.keyboard.press('Escape');
   await expect(bandeau(page)).toHaveCount(0);
+});
+
+test('bandeau : au plus 40 % de la hauteur visible, clavier ouvert compris', async ({ page }) => {
+  await page.clock.setFixedTime(AVANT_ENVOI);
+  await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
+  const panneau = bandeau(page);
+  await expect(panneau).toBeVisible();
+  const mesurer = () =>
+    panneau.evaluate((element) => {
+      const boite = element.getBoundingClientRect();
+      const visible = window.visualViewport?.height ?? window.innerHeight;
+      return { hauteur: boite.height, bas: boite.bottom, visible };
+    });
+  const avant = await mesurer();
+  expect(avant.hauteur).toBeLessThanOrEqual(0.4 * avant.visible + 1);
+
+  // Le clavier ouvert réduit la partie visible de l'écran : environ la moitié sur un téléphone.
+  const ecran = page.viewportSize() ?? { width: 1280, height: 720 };
+  await page.setViewportSize({ width: ecran.width, height: Math.round(ecran.height * 0.5) });
+  await adresse(panneau).focus();
+  await expect.poll(async () => (await mesurer()).visible).toBe(Math.round(ecran.height * 0.5));
+  const clavier = await mesurer();
+  expect(clavier.hauteur).toBeLessThanOrEqual(0.4 * clavier.visible + 1);
+  expect(clavier.bas).toBeCloseTo(clavier.visible, 0);
+  // Pendant la saisie, le champ et les deux boutons restent visibles ; le reste s'atteint en faisant défiler le bandeau.
+  await expect(adresse(panneau)).toBeInViewport();
+  await expect(panneau.getByRole('button', { name: 'Recevoir le rappel' })).toBeInViewport();
+  await expect(panneau.getByRole('button', { name: 'Non merci' })).toBeInViewport();
+  await panneau.getByRole('link', { name: 'Politique de confidentialité' }).scrollIntoViewIfNeeded();
+  await expect(panneau.getByRole('link', { name: 'Politique de confidentialité' })).toBeInViewport();
 });
 
 test('bandeau : une fois par visite, de retour après un rechargement, sans rien stocker', async ({ page, context }) => {
@@ -122,20 +173,6 @@ test('bandeau : une fois par visite, de retour après un rechargement, sans rien
   await expect(bandeau(page)).toBeVisible();
 });
 
-test('« Oui, me le rappeler » : bandeau fermé, rappel coché dans l’encart du haut, focus sur l’adresse', async ({ page }) => {
-  await page.clock.setFixedTime(AVANT_ENVOI);
-  await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
-  await bandeau(page).getByRole('button', { name: 'Oui, me le rappeler' }).click();
-  await expect(bandeau(page)).toHaveCount(0);
-  const haut = page.locator('.v-inscription--haut');
-  await expect(haut.getByLabel('Votre adresse e-mail')).toBeFocused();
-  await expect(haut.getByRole('checkbox', { name: RAPPEL })).toBeChecked();
-  await expect(haut.getByRole('checkbox', { name: NOUVEAUTES })).not.toBeChecked();
-  // Le consentement n'est jamais coché d'avance.
-  await expect(haut.getByRole('checkbox', { name: CONSENTEMENT })).not.toBeChecked();
-  await expect(page.locator('.v-inscription--bas').getByRole('checkbox', { name: RAPPEL })).not.toBeChecked();
-});
-
 test('encart mis en évidence juste après le résumé, l’autre encart à la fin du rapport', async ({ page }) => {
   await page.clock.setFixedTime(AVANT_ENVOI);
   await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
@@ -155,41 +192,43 @@ test('encart mis en évidence juste après le résumé, l’autre encart à la f
 
   const haut = page.locator('.v-inscription--haut');
   await expect(haut.getByRole('heading', { name: 'Recevez un rappel avant la clôture' })).toBeVisible();
-  await expect(haut).toContainText('Le dépôt dans Cyclades ferme le jeudi 3 décembre 2026 à 23 h 59.');
+  await expect(haut).toContainText('Le dépôt dans Cyclades ferme le jeudi 3\u00A0décembre 2026 à 23\u00A0h\u00A059.');
   await expect(haut).toContainText('Votre e-mail n’est jamais lié à votre dossier.');
   await expect(haut).toHaveCSS('border-left-color', 'rgb(30, 74, 154)');
-  // Rien de coché d'avance.
   for (const encart of [haut, page.locator('.v-inscription--bas')]) {
-    await expect(encart.getByRole('checkbox', { checked: true })).toHaveCount(0);
+    // Un seul champ, une seule case jamais cochée d'avance, pas de case d'accord.
+    await expect(encart.getByRole('textbox')).toHaveCount(1);
+    await expect(encart.getByRole('checkbox')).toHaveCount(1);
+    await expect(encart.getByRole('checkbox', { name: NOUVEAUTES })).not.toBeChecked();
+    await expect(encart.getByRole('button', { name: 'Recevoir le rappel' })).toBeVisible();
+    await expect(encart.getByRole('link', { name: 'Politique de confidentialité' })).toHaveAttribute('href', '/confidentialite/#inscription');
   }
 });
 
-test('aucune requête vers un autre site avant « M’inscrire » ; ensuite, seuls les champs du formulaire partent', async ({
-  page,
-}) => {
+test('aucune requête vers un autre site avant l’envoi ; depuis le bandeau, seuls l’adresse et le rappel partent', async ({ page }) => {
   const requetes: Request[] = [];
   page.on('request', (requete) => requetes.push(requete));
   const envois = await simulerBrevo(page);
   await page.clock.setFixedTime(AVANT_ENVOI);
   await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
-  await bandeau(page).getByRole('button', { name: 'Oui, me le rappeler' }).click();
 
-  const haut = page.locator('.v-inscription--haut');
-  await haut.getByLabel('Votre adresse e-mail').fill('prenom.nom@exemple.fr');
-  await haut.getByRole('checkbox', { name: CONSENTEMENT }).check();
+  const panneau = bandeau(page);
+  await adresse(panneau).fill('prenom.nom@exemple.fr');
   expect(ailleurs(page, requetes)).toEqual([]);
   expect(envois).toEqual([]);
 
-  await haut.getByRole('button', { name: 'M’inscrire' }).click();
-  await expect(haut.getByRole('status')).toHaveText(CONFIRMATION);
-  await expect(haut.getByRole('status')).toBeFocused();
-  // Les deux encarts montrent la confirmation.
-  await expect(page.locator('.v-inscription--bas').getByRole('status')).toHaveText(CONFIRMATION);
-  await expect(page.locator('.v-inscription form')).toHaveCount(0);
+  await panneau.getByRole('button', { name: 'Recevoir le rappel' }).click();
+  // Confirmation sur place, dans le bandeau, qui propose maintenant de se fermer.
+  await expect(panneau.getByRole('status')).toHaveText(CONFIRMATION);
+  await expect(panneau.getByRole('status')).toBeFocused();
+  await expect(panneau.getByRole('button')).toHaveText(['Fermer']);
+  // Les deux encarts montrent aussi la confirmation.
+  for (const encart of ['.v-inscription--haut', '.v-inscription--bas']) {
+    await expect(page.locator(encart).getByRole('status')).toHaveText(CONFIRMATION);
+  }
+  await expect(page.locator('.v-inscription form, .v-panneau-rappel form')).toHaveCount(0);
 
-  expect(envois).toHaveLength(1);
-  const [envoi] = envois;
-  if (!envoi) throw new Error('aucun envoi');
+  const envoi = seulEnvoi(envois);
   expect(envoi.method()).toBe('POST');
   expect(envoi.url()).toBe(ADRESSE_ENVOI);
   const entetes = await envoi.allHeaders();
@@ -197,38 +236,51 @@ test('aucune requête vers un autre site avant « M’inscrire » ; ensuite, seu
   expect(entetes['cookie']).toBeUndefined();
   expect(champsEnvoyes(envoi)).toEqual([
     ['EMAIL', 'prenom.nom@exemple.fr'],
-    ['lists_27[]', SITE.inscription.listes.rappel],
-    ['OPT_IN', '1'],
+    ['lists_27[]', listes.rappel],
     ['email_address_check', ''],
     ['locale', 'fr'],
   ]);
   // Rien du dossier : ni fichier, ni nom de fichier, ni rapport.
-  expect(envoi.postData()).not.toMatch(/filename=|\.pdf|%PDF|R0\d/);
+  expect(envoi.postData()).not.toMatch(/filename=|\.pdf|%PDF|R0\d|OPT_IN/);
   expect(ailleurs(page, requetes)).toEqual([ADRESSE_ENVOI]);
+
+  await panneau.getByRole('button', { name: 'Fermer' }).click();
+  await expect(panneau).toHaveCount(0);
 });
 
-test('saisie incomplète : message sous le champ, focus dessus, rien n’est envoyé', async ({ page }) => {
+test('case des nouveautés : le rappel et les nouveautés ; inscrit depuis un encart, le bandeau se ferme', async ({ page }) => {
+  const envois = await simulerBrevo(page);
+  await page.clock.setFixedTime(AVANT_ENVOI);
+  await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
+  await expect(bandeau(page)).toBeVisible();
+  const haut = page.locator('.v-inscription--haut');
+  await adresse(haut).fill('prenom.nom@exemple.fr');
+  await haut.getByRole('checkbox', { name: NOUVEAUTES }).check();
+  await haut.getByRole('button', { name: 'Recevoir le rappel' }).click();
+  await expect(haut.getByRole('status')).toHaveText(CONFIRMATION);
+  await expect(haut.getByRole('status')).toBeFocused();
+  await expect(bandeau(page)).toHaveCount(0);
+  await expect(page.locator('body')).toHaveCSS('padding-bottom', '0px');
+  expect(champsEnvoyes(seulEnvoi(envois))).toEqual([
+    ['EMAIL', 'prenom.nom@exemple.fr'],
+    ['lists_27[]', listes.rappel],
+    ['lists_27[]', listes.nouveautes],
+    ['email_address_check', ''],
+    ['locale', 'fr'],
+  ]);
+});
+
+test('adresse incomplète : message sous le champ, focus dessus, rien n’est envoyé', async ({ page }) => {
   const envois = await simulerBrevo(page);
   await page.clock.setFixedTime(AVANT_ENVOI);
   await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
   await bandeau(page).getByRole('button', { name: 'Non merci' }).click();
   const bas = page.locator('.v-inscription--bas');
-  const email = bas.getByLabel('Votre adresse e-mail');
-
-  await email.fill('prenom.nom@exemple');
-  await bas.getByRole('button', { name: 'M’inscrire' }).click();
-  await expect(bas.getByText('Saisissez une adresse e-mail complète, avec un @ suivi du nom de domaine.')).toBeVisible();
-  await expect(bas.getByText('Cochez au moins une case.')).toBeVisible();
-  await expect(bas.getByText('Cochez cette case pour vous inscrire.')).toBeVisible();
-  await expect(email).toBeFocused();
-  await expect(email).toHaveAttribute('aria-invalid', 'true');
-
-  await email.fill('prenom.nom@exemple.fr');
-  await bas.getByRole('checkbox', { name: NOUVEAUTES }).check();
-  await bas.getByRole('button', { name: 'M’inscrire' }).click();
-  await expect(bas.getByText('Cochez cette case pour vous inscrire.')).toBeVisible();
-  await expect(bas.getByRole('checkbox', { name: CONSENTEMENT })).toBeFocused();
-  await expect(bas.getByText('Cochez au moins une case.')).toHaveCount(0);
+  await adresse(bas).fill('prenom.nom@exemple');
+  await bas.getByRole('button', { name: 'Recevoir le rappel' }).click();
+  await expect(bas.getByText(ERREUR_ADRESSE)).toBeVisible();
+  await expect(adresse(bas)).toBeFocused();
+  await expect(adresse(bas)).toHaveAttribute('aria-invalid', 'true');
   expect(envois).toEqual([]);
 });
 
@@ -247,24 +299,24 @@ test('refus ou panne de Brevo : message clair, le formulaire reste rempli', asyn
   await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
   await bandeau(page).getByRole('button', { name: 'Non merci' }).click();
   const haut = page.locator('.v-inscription--haut');
-  await haut.getByLabel('Votre adresse e-mail').fill('prenom.nom@exemple.fr');
-  await haut.getByRole('checkbox', { name: RAPPEL }).check();
-  await haut.getByRole('checkbox', { name: CONSENTEMENT }).check();
-  await haut.getByRole('button', { name: 'M’inscrire' }).click();
+  await adresse(haut).fill('prenom.nom@exemple.fr');
+  await haut.getByRole('checkbox', { name: NOUVEAUTES }).check();
+  await haut.getByRole('button', { name: 'Recevoir le rappel' }).click();
   await expect(haut.getByText('Cette adresse e-mail ne semble pas valide. Vérifiez-la et réessayez.')).toBeVisible();
-  await expect(haut.getByLabel('Votre adresse e-mail')).toHaveValue('prenom.nom@exemple.fr');
+  await expect(adresse(haut)).toHaveValue('prenom.nom@exemple.fr');
 
   await page.unrouteAll();
   await page.route(
     (url) => url.origin === ORIGINE_BREVO,
     (route) => route.abort(),
   );
-  await haut.getByRole('button', { name: 'M’inscrire' }).click();
+  await haut.getByRole('button', { name: 'Recevoir le rappel' }).click();
   await expect(haut.getByRole('alert')).toHaveText('L’inscription n’a pas pu être enregistrée. Réessayez dans quelques instants.');
-  await expect(haut.getByRole('checkbox', { name: CONSENTEMENT })).toBeChecked();
+  await expect(haut.getByRole('checkbox', { name: NOUVEAUTES })).toBeChecked();
 });
 
 test('après l’envoi du rappel : pas de bandeau, seulement les nouveautés', async ({ page }) => {
+  const envois = await simulerBrevo(page);
   await page.clock.setFixedTime(ENVOI);
   await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
   await expect(page.locator('.v-inscription--haut')).toBeVisible();
@@ -272,52 +324,54 @@ test('après l’envoi du rappel : pas de bandeau, seulement les nouveautés', a
   for (const encart of [page.locator('.v-inscription--haut'), page.locator('.v-inscription--bas')]) {
     await expect(encart.getByRole('heading', { name: 'Recevez les nouveautés d’Au propre' })).toBeVisible();
     await expect(encart).not.toContainText(/rappel|clôture/);
-    await expect(encart.getByRole('checkbox')).toHaveCount(2);
-    await expect(encart.getByRole('checkbox', { name: NOUVEAUTES })).toBeVisible();
+    await expect(encart.getByRole('checkbox')).toHaveCount(0);
+    await expect(encart).toContainText('Désinscription en un clic.');
   }
+  const haut = page.locator('.v-inscription--haut');
+  await adresse(haut).fill('prenom.nom@exemple.fr');
+  await haut.getByRole('button', { name: 'Recevoir les nouveautés' }).click();
+  await expect(haut.getByRole('status')).toHaveText(CONFIRMATION);
+  expect(champsEnvoyes(seulEnvoi(envois)).filter(([nom]) => nom === 'lists_27[]')).toEqual([['lists_27[]', listes.nouveautes]]);
 });
 
-test('page des règles : même formulaire, rien ne part avant « M’inscrire », confirmation sur place', async ({ page }) => {
+test('page des règles : même formulaire, rien ne part avant l’envoi, confirmation sur place', async ({ page }) => {
   const requetes: Request[] = [];
   page.on('request', (requete) => requetes.push(requete));
-  // La balise de statistiques est servie vide : seule autre requête permise avant le clic.
+  // La balise de statistiques est servie vide : seule autre requête permise avant l'envoi.
   await page.route(SITE.statistiques.script, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
   const envois = await simulerBrevo(page);
   await page.clock.setFixedTime(AVANT_ENVOI);
   await page.goto('/regles/');
   const encart = page.getByRole('complementary', { name: 'Inscription par e-mail' });
   await expect(encart.getByText('Recevez un rappel avant la clôture')).toBeVisible();
-  await expect(encart.getByText('Le dépôt dans Cyclades ferme le jeudi 3 décembre 2026 à 23 h 59.')).toBeVisible();
+  await expect(encart.getByText('Le dépôt dans Cyclades ferme le jeudi 3\u00A0décembre 2026 à 23\u00A0h\u00A059.')).toBeVisible();
   await expect(encart.getByText('Recevez les nouveautés d’Au propre')).toBeHidden();
-  await expect(encart.getByRole('checkbox', { checked: true })).toHaveCount(0);
+  await expect(encart.getByRole('textbox')).toHaveCount(1);
+  await expect(encart.getByRole('checkbox', { name: NOUVEAUTES })).not.toBeChecked();
+  await expect(encart.getByText('Un e-mail le 1er\u00A0décembre, désinscription en un clic.')).toBeVisible();
   await expect(encart.getByRole('link', { name: 'Politique de confidentialité' })).toHaveAttribute('href', '/confidentialite/#inscription');
 
-  // Saisie incomplète : message, rien n'est envoyé.
-  await encart.getByRole('button', { name: 'M’inscrire' }).click();
-  await expect(encart.getByText('Saisissez une adresse e-mail complète, avec un @ suivi du nom de domaine.')).toBeVisible();
-  await expect(encart.getByLabel('Votre adresse e-mail')).toBeFocused();
+  // Adresse incomplète : message, rien n'est envoyé.
+  await encart.getByRole('button', { name: 'Recevoir le rappel' }).click();
+  await expect(encart.getByText(ERREUR_ADRESSE)).toBeVisible();
+  await expect(adresse(encart)).toBeFocused();
 
-  await encart.getByLabel('Votre adresse e-mail').fill('prenom.nom@exemple.fr');
-  await encart.getByRole('checkbox', { name: RAPPEL }).check();
+  await adresse(encart).fill('prenom.nom@exemple.fr');
   await encart.getByRole('checkbox', { name: NOUVEAUTES }).check();
-  await encart.getByRole('checkbox', { name: CONSENTEMENT }).check();
   expect(ailleurs(page, requetes).filter((url) => url !== SITE.statistiques.script)).toEqual([]);
   expect(envois).toEqual([]);
 
-  await encart.getByRole('button', { name: 'M’inscrire' }).click();
+  await encart.getByRole('button', { name: 'Recevoir le rappel' }).click();
   await expect(encart.getByRole('status')).toHaveText(CONFIRMATION);
   await expect(encart.getByRole('status')).toBeFocused();
   await expect(encart.locator('form')).toBeHidden();
-  expect(envois).toHaveLength(1);
-  const [envoi] = envois;
-  if (!envoi) throw new Error('aucun envoi');
+  const envoi = seulEnvoi(envois);
   expect(envoi.url()).toBe(ADRESSE_ENVOI);
   expect((await envoi.allHeaders())['referer']).toBeUndefined();
   expect(champsEnvoyes(envoi)).toEqual([
     ['EMAIL', 'prenom.nom@exemple.fr'],
-    ['lists_27[]', SITE.inscription.listes.rappel],
-    ['lists_27[]', SITE.inscription.listes.nouveautes],
-    ['OPT_IN', '1'],
+    ['lists_27[]', listes.rappel],
+    ['lists_27[]', listes.nouveautes],
     ['email_address_check', ''],
     ['locale', 'fr'],
   ]);
@@ -332,14 +386,12 @@ test('page des règles après l’envoi du rappel : le script ne propose plus qu
   await expect(encart.getByText('Recevez les nouveautés d’Au propre')).toBeVisible();
   await expect(encart.getByText('Dont un guide pour préparer l’oral, envoyé en janvier.')).toBeVisible();
   await expect(encart.getByText('Recevez un rappel avant la clôture')).toBeHidden();
-  await expect(encart.getByRole('checkbox', { name: RAPPEL })).toBeHidden();
+  await expect(encart.getByRole('checkbox', { name: NOUVEAUTES })).toBeHidden();
+  await expect(encart.getByText('Désinscription en un clic.', { exact: true })).toBeVisible();
+  await expect(encart.getByText(/1er/)).toBeHidden();
 
-  await encart.getByLabel('Votre adresse e-mail').fill('prenom.nom@exemple.fr');
-  await encart.getByRole('checkbox', { name: NOUVEAUTES }).check();
-  await encart.getByRole('checkbox', { name: CONSENTEMENT }).check();
-  await encart.getByRole('button', { name: 'M’inscrire' }).click();
+  await adresse(encart).fill('prenom.nom@exemple.fr');
+  await encart.getByRole('button', { name: 'Recevoir les nouveautés' }).click();
   await expect(encart.getByRole('status')).toHaveText(CONFIRMATION);
-  const [envoi] = envois;
-  if (!envoi) throw new Error('aucun envoi');
-  expect(champsEnvoyes(envoi).filter(([nom]) => nom === 'lists_27[]')).toEqual([['lists_27[]', SITE.inscription.listes.nouveautes]]);
+  expect(champsEnvoyes(seulEnvoi(envois)).filter(([nom]) => nom === 'lists_27[]')).toEqual([['lists_27[]', listes.nouveautes]]);
 });

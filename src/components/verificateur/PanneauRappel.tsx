@@ -1,29 +1,39 @@
 /**
- * Bandeau proposé une fois par visite, après le premier rapport (l'état vit dans
- * Verificateur.tsx, rien n'est stocké dans le navigateur). Fixé en bas de
- * l'écran et non modal : il ne prend pas le focus et laisse le rapport lisible.
- * « Non merci » ou Échap le ferment. Une marge égale à sa hauteur est réservée
- * en bas de la page, pour qu'il ne cache jamais la fin du rapport.
+ * Bandeau proposé une fois par visite, avec le premier rapport (l'état vit dans
+ * Verificateur.tsx, rien n'est stocké dans le navigateur) : la question et le
+ * même formulaire que les encarts. Fixé en bas de l'écran et non modal : il ne
+ * prend pas le focus et laisse le rapport lisible. « Non merci », bouton du même
+ * style que l'envoi, ou Échap le ferment.
+ *
+ * Hauteur : au plus 40 % de la partie visible de l'écran, clavier ouvert compris
+ * (visualViewport) ; au-delà, le bandeau défile. Il reste au-dessus du clavier,
+ * et une marge égale à sa hauteur est réservée en bas de la page, pour qu'il ne
+ * cache jamais la fin du rapport.
  */
 import { useEffect, useId, useRef } from 'react';
-import { INSCRIPTION } from '../../content/interface.fr';
+import { INSCRIPTION, type TextesInscription } from '../../content/interface.fr';
+import { FormulaireInscription } from './FormulaireInscription';
 
 interface Proprietes {
-  onOui: () => void;
-  onNon: () => void;
+  textes: TextesInscription;
+  envoyee: boolean;
+  onEnvoyee: () => void;
+  onFermer: () => void;
 }
 
-export function PanneauRappel({ onOui, onNon }: Proprietes) {
+export function PanneauRappel({ textes, envoyee, onEnvoyee, onFermer }: Proprietes) {
   const id = useId();
   const panneau = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const echap = (evenement: KeyboardEvent) => {
-      if (evenement.key === 'Escape') onNon();
+      // Une adresse en cours de saisie n'est pas perdue par mégarde.
+      const saisie = evenement.target instanceof HTMLInputElement && evenement.target.value !== '';
+      if (evenement.key === 'Escape' && !saisie) onFermer();
     };
     window.addEventListener('keydown', echap);
     return () => window.removeEventListener('keydown', echap);
-  }, [onNon]);
+  }, [onFermer]);
 
   useEffect(() => {
     const element = panneau.current;
@@ -34,8 +44,31 @@ export function PanneauRappel({ onOui, onNon }: Proprietes) {
     const observateur = new ResizeObserver(reserver);
     observateur.observe(element);
     reserver();
+
+    // Pendant la saisie, le champ et les boutons restent visibles, même si le bandeau défile.
+    const montrerLaSaisie = () => {
+      const ligne = element.querySelector<HTMLElement>('.v-formulaire-inscription__ligne');
+      if (!ligne || !element.contains(document.activeElement)) return;
+      const bas = ligne.offsetTop + ligne.offsetHeight + 12;
+      if (bas > element.scrollTop + element.clientHeight) element.scrollTop = bas - element.clientHeight;
+    };
+    // Partie visible de l'écran : elle rétrécit quand le clavier s'ouvre.
+    const visible = window.visualViewport;
+    const suivreLeClavier = () => {
+      if (!visible) return;
+      element.style.setProperty('--hauteur-visible', `${visible.height}px`);
+      element.style.setProperty('--sous-le-clavier', `${Math.max(0, window.innerHeight - visible.height - visible.offsetTop)}px`);
+      montrerLaSaisie();
+    };
+    suivreLeClavier();
+    visible?.addEventListener('resize', suivreLeClavier);
+    visible?.addEventListener('scroll', suivreLeClavier);
+    element.addEventListener('focusin', montrerLaSaisie);
     return () => {
       observateur.disconnect();
+      visible?.removeEventListener('resize', suivreLeClavier);
+      visible?.removeEventListener('scroll', suivreLeClavier);
+      element.removeEventListener('focusin', montrerLaSaisie);
       document.body.style.paddingBottom = '';
     };
   }, []);
@@ -46,14 +79,13 @@ export function PanneauRappel({ onOui, onNon }: Proprietes) {
         <p className="v-panneau-rappel__question" id={id}>
           {INSCRIPTION.panneau.question}
         </p>
-        <div className="v-actions">
-          <button type="button" className="v-bouton v-bouton--secondaire" onClick={onOui}>
-            {INSCRIPTION.panneau.oui}
-          </button>
-          <button type="button" className="v-bouton v-bouton--secondaire" onClick={onNon}>
-            {INSCRIPTION.panneau.non}
-          </button>
-        </div>
+        <FormulaireInscription
+          textes={textes}
+          envoyee={envoyee}
+          onEnvoyee={onEnvoyee}
+          compact
+          secondaire={{ libelle: envoyee ? INSCRIPTION.panneau.fermer : INSCRIPTION.panneau.non, onClick: onFermer }}
+        />
       </div>
     </section>
   );

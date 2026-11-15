@@ -14,7 +14,7 @@ test('chaque page : politique de sécurité en balise meta, aucune violation', a
     await page.waitForLoadState('networkidle');
     const politique = await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content');
     expect(politique, chemin).toContain("default-src 'self'");
-    // Autres sites : les statistiques et, au clic sur « M’inscrire », le formulaire d'inscription.
+    // Autres sites : les statistiques et, à l'envoi du formulaire, l'inscription par e-mail.
     const inscription = origineInscription();
     expect(politique, chemin).toContain(`connect-src 'self' https://cloudflareinsights.com${inscription ? ` ${inscription}` : ''};`);
     expect(politique, chemin).toContain(`form-action 'self'${inscription ? ` ${inscription}` : ''}`);

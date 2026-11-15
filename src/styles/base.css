@@ -196,29 +196,37 @@ a.v-bouton--texte {
   cursor: pointer;
 }
 
-/* --- Inscription par e-mail (rapport et page des règles) ------------------- */
+/* --- Inscription par e-mail (rapport, bandeau, page des règles) ------------ */
 
 .v-formulaire-inscription {
   display: grid;
-  gap: var(--spacing-20);
+  gap: var(--spacing-12);
   margin-top: var(--spacing-16);
 }
 
-.v-formulaire-inscription__listes {
+/*
+ * Le champ, puis le bouton d'envoi (et « Non merci » dans le bandeau), à la ligne si la
+ * place manque. Le message d'erreur reste juste sous le champ.
+ */
+.v-formulaire-inscription__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-8) var(--spacing-12);
+}
+
+.v-formulaire-inscription__email {
   display: grid;
-  gap: var(--spacing-8);
+  flex: 1 1 16rem;
+  gap: var(--spacing-4);
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-.v-formulaire-inscription__listes legend {
-  margin-bottom: var(--spacing-8);
-  padding: 0;
+.v-formulaire-inscription__email .v-saisie {
+  max-width: none;
 }
 
-.v-formulaire-inscription__consentement,
+.v-formulaire-inscription__option,
 .v-formulaire-inscription__information {
   font-size: var(--echelle-petit);
   line-height: var(--leading-body-sm);
@@ -241,7 +249,7 @@ a.v-bouton--texte {
 
 .v-formulaire-inscription__confirmation {
   max-width: var(--measure);
-  margin: var(--spacing-16) 0 0;
+  margin: 0;
   padding: var(--spacing-12) var(--spacing-16);
   border-radius: var(--radius-buttons);
   background: var(--color-accent-soft);

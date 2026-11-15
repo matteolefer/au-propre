@@ -242,13 +242,15 @@ test('confidentialité : statistiques hors du vérificateur, e-mails de contact,
   const inscription = page.locator('#inscription').locator('..');
   await expect(inscription).toContainText('Vous rappeler la date limite de dépôt avant la clôture.');
   await expect(inscription).toContainText('Si vous l’avez choisi, vous envoyer les nouveautés d’Au propre');
-  await expect(inscription).toContainText('Votre consentement, que vous pouvez retirer à tout moment.');
+  await expect(inscription).toContainText('Votre consentement, donné en envoyant le formulaire. Vous pouvez le retirer à tout moment');
   await expect(inscription).toContainText('Jusqu’à votre désinscription, et au plus 3\u00A0ans après votre dernier contact actif');
   await expect(inscription).toContainText('En un clic, par le lien présent dans chaque e-mail.');
   // Formulaire dans nos pages : ce qui part, quand, et rien du dossier.
-  await expect(inscription).toContainText('Votre adresse e-mail, les listes cochées, votre accord et la langue du formulaire.');
-  await expect(inscription).toContainText('Rien ne part avant votre clic sur « M’inscrire »');
+  await expect(inscription).toContainText('Votre adresse e-mail, la liste choisie (le rappel, plus les nouveautés si vous cochez la case)');
+  await expect(inscription).toContainText('Rien ne part avant que vous l’envoyiez');
   await expect(inscription).toContainText('la page lui envoie directement ces données, sans cookie.');
+  await expect(inscription).toContainText('Il vous envoie ensuite un e-mail de confirmation.');
+  await expect(inscription).not.toContainText(/votre accord|confirmez ensuite/);
   await expect(inscription).toContainText('Rien de votre fichier ni de votre rapport n’est envoyé à Brevo, pas même l’adresse de la page');
   await expect(inscription).not.toContainText('hébergé par');
   await expect(inscription.getByRole('link', { name: SITE.inscription.conservationSource.libelle })).toHaveAttribute(

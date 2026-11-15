@@ -23,7 +23,7 @@ export const SESSION = {
    * Envoi de la campagne de rappel par Brevo, heure de Paris. À partir de cette
    * heure, l'encart ne propose plus le rappel, seulement les nouveautés.
    */
-  rappel: { iso: '2026-12-01T18:00:00+01:00' },
+  rappel: { iso: '2026-12-01T18:00:00+01:00', date: `1er${ESP}décembre` },
 } as const;
 
 /** Vrai à partir de l'envoi du rappel. Même calcul dans le script de InscriptionCompacte.astro. */

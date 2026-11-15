@@ -4,8 +4,8 @@
  * Module sans React : partagé par l'encart du rapport et par la version
  * compacte de la page des règles.
  *
- * Rien ne part avant le clic sur « M’inscrire ». Seuls partent l'adresse, les
- * listes cochées, l'accord, le champ piège (vide) et la langue : jamais un
+ * Rien ne part avant l'envoi du formulaire, qui vaut consentement. Seuls partent
+ * l'adresse, la ou les listes, le champ piège (vide) et la langue : jamais un
  * élément du dossier ni du rapport. Ni cookie (credentials: 'omit') ni référent.
  *
  * Protocole repris du script du code d'intégration Brevo : POST en FormData sur
@@ -16,27 +16,21 @@ import { SITE, type ListeInscription } from '../../content/site';
 
 export interface Saisie {
   email: string;
+  /** La liste de la période (champ caché), puis celle de la case cochée, s'il y a lieu. */
   listes: readonly ListeInscription[];
-  consentement: boolean;
   /** Valeur du champ piège, vide pour une personne : Brevo refuse l'envoi s'il est rempli. */
   piege?: string;
 }
 
-export type ChampEnFaute = 'email' | 'listes' | 'consentement';
-
 /** « adresse-refusee » : Brevo a refusé l'adresse, malgré notre contrôle. */
 export type ResultatEnvoi = 'envoyee' | 'adresse-refusee' | 'echec';
 
-/** Contrôle simple : le reste est vérifié par Brevo, qui demande en plus de confirmer l'adresse. */
+/** Contrôle simple : le reste est vérifié par Brevo. */
 const ADRESSE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Champs à corriger, dans l'ordre du formulaire ; vide si la saisie peut partir. */
-export function validerSaisie(saisie: Saisie): ChampEnFaute[] {
-  const enFaute: ChampEnFaute[] = [];
-  if (!ADRESSE.test(saisie.email.trim())) enFaute.push('email');
-  if (saisie.listes.length === 0) enFaute.push('listes');
-  if (!saisie.consentement) enFaute.push('consentement');
-  return enFaute;
+/** Vrai si l'adresse peut partir. Seul champ à remplir du formulaire. */
+export function adresseValide(email: string): boolean {
+  return ADRESSE.test(email.trim());
 }
 
 /** Champs envoyés à Brevo, dans l'ordre du code d'intégration. */
@@ -45,7 +39,6 @@ export function champsEnvoyes(saisie: Saisie): [string, string][] {
   return [
     [champs.email, saisie.email.trim()],
     ...saisie.listes.map((liste): [string, string] => [champs.listes, listes[liste]]),
-    [champs.consentement, '1'],
     [champs.piege, saisie.piege ?? ''],
     [champs.langue, 'fr'],
   ];
@@ -56,7 +49,7 @@ export function adresseEnvoi(): string {
   return `${SITE.inscription.formulaireUrl}?isAjax=1`;
 }
 
-/** Envoie une saisie déjà contrôlée par validerSaisie(). Ne lève jamais d'exception. */
+/** Envoie une saisie dont l'adresse a été contrôlée par adresseValide(). Ne lève jamais d'exception. */
 export async function envoyerInscription(saisie: Saisie, envoyer: typeof fetch = fetch): Promise<ResultatEnvoi> {
   const corps = new FormData();
   for (const [nom, valeur] of champsEnvoyes(saisie)) corps.append(nom, valeur);

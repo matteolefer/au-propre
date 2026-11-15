@@ -2,9 +2,9 @@
 
 Mis à jour le 15 novembre 2026. Objectif : V1 en ligne sous 48 heures (prévue vers le 10 novembre 2026), dépôt des dossiers au plus tard le 3 décembre 2026 à 23 h 59.
 
-**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page (15 novembre).
+**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page, puis réduit à un seul champ (15 novembre).
 
-**Tests** : 571 tests Vitest, 306 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
+**Tests** : 572 tests Vitest, 309 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
 
 ## Étape 1 : terminée
 
@@ -772,6 +772,33 @@ Presque personne ne voyait l'encart, placé tout en bas du rapport (demandé le 
 
 **Captures relues** (1280 et 390 px) : titre de la version compacte en gras ; boutons du bandeau côte à côte sur mobile quand ils tiennent sur une ligne.
 
+## Inscription simplifiée à un seul champ : terminée
+
+L'éditeur a simplifié le formulaire Brevo (demandé le 15 novembre 2026) : plus de champ d'opt-in, confirmation simple au lieu de la double. Formulaire en ligne relu le même jour (GET de l'adresse du formulaire) : `EMAIL`, `lists_27[]` (nouveautés `5`, rappel `4`), `email_address_check`, `locale`, sans `OPT_IN`. Le code d'intégration collé contenait encore `OPT_IN` : copie antérieure à l'enregistrement. SPEC §4.5 et CLAUDE.md mis à jour.
+
+**Formulaire** (encarts, bandeau, page des règles)
+
+- Un seul champ, l'adresse, et le bouton « Recevoir le rappel » ; l'envoi inscrit toujours au rappel (champ caché `lists_27[]=4`).
+- Une seule case, jamais cochée d'avance : « Recevoir aussi les nouveautés d’Au propre (relecture critique, sessions suivantes) », qui ajoute `lists_27[]=5`.
+- Plus de case de consentement : l'envoi vaut consentement. Sous le bouton, en petit : « Un e-mail le 1er décembre, désinscription en un clic. » et le lien vers la politique de confidentialité (`SESSION.rappel.date`).
+- Confirmation sur place : « C’est noté ! Un e-mail de confirmation vient de vous être envoyé. »
+- Le message d'erreur s'affiche juste sous le champ.
+- Après l'envoi du rappel : bouton « Recevoir les nouveautés », liste `5` en champ caché, sans case, mention « Désinscription en un clic. ».
+
+**Bandeau** (`PanneauRappel.tsx`)
+
+- La question, puis le formulaire lui-même. « Non merci » est un vrai bouton, même style et même hauteur que « Recevoir le rappel », sur la même ligne (côte à côte sur mobile). Après un envoi depuis le bandeau, il montre la confirmation et « Fermer ». Inscrit depuis un encart, le bandeau se ferme.
+- Échap le ferme, sauf pendant la saisie d'une adresse (pour ne pas la perdre par mégarde).
+- Hauteur : au plus 40 % de la partie visible de l'écran, suivie par `visualViewport` (clavier ouvert compris) ; au-delà, il défile, et pendant la saisie le champ et les boutons restent visibles. Il reste au-dessus du clavier.
+- Mesuré : 266 px sur 664 à 390 px de large (40 %, tout est visible) ; 133 px sur 332 avec le clavier simulé, le champ et les boutons visibles.
+
+**Politique de confidentialité** : base légale « Votre consentement, donné en envoyant le formulaire » ; ce qui est envoyé (plus d'accord) ; e-mail de confirmation simple. Le reste est inchangé.
+
+**Tests**
+
+- Vitest (`tests/content/inscription.test.ts`) : un seul champ, rappel caché, case des nouveautés non cochée, ni `OPT_IN` ni case d'accord, mention et lien, période après le rappel, bandeau (formulaire, boutons de même style, libellé masqué mais lu), champs envoyés.
+- Playwright (`tests/e2e/inscription.spec.ts`, 12 tests) : bandeau (boutons de même style et de même hauteur, Échap sauf pendant la saisie, 40 % de la hauteur visible avant et après un clavier simulé), une fois par visite, place des encarts, aucune requête avant l'envoi puis l'adresse et le rappel seuls, case des nouveautés, adresse incomplète, refus et panne de Brevo, après le rappel, page des règles avant et après le rappel.
+
 ## Décisions prises
 
 | Date | Décision | Raison |
@@ -857,7 +884,10 @@ Presque personne ne voyait l'encart, placé tout en bas du rapport (demandé le 
 | 15/11/2026 | Formulaire natif aussi sur la page des règles (validé) | Un seul mécanisme sur tout le site, une seule description dans la politique de confidentialité |
 | 15/11/2026 | Bandeau de rappel fixé en bas, non modal (validé), plutôt qu'une fenêtre modale | Il n'interrompt pas la lecture du rapport et ne prend pas le focus |
 | 15/11/2026 | Envoi au point `?isAjax=1` de Brevo, avec `fetch`, sans cookie ni référent | Seul moyen d'afficher la confirmation sur place sans script ni iframe de Brevo ; protocole non documenté, repris de son script, surveillé par le test de production |
-| 15/11/2026 | Aucune case cochée d'avance, sauf le rappel juste après « Oui, me le rappeler » ; consentement jamais coché | Consentement explicite ; le clic sur « Oui » exprime déjà le choix du rappel |
+| 15/11/2026 | Aucune case cochée d'avance, sauf le rappel juste après « Oui, me le rappeler » ; consentement jamais coché | Consentement explicite ; le clic sur « Oui » exprime déjà le choix du rappel. *Remplacé le même jour par le formulaire à un seul champ.* |
+| 15/11/2026 | Formulaire à un seul champ, l'envoi vaut consentement ; une case non cochée pour les nouveautés ; confirmation simple (demandé) | Inscription simplifiée au maximum, toujours facultative ; l'éditeur a retiré l'opt-in et la double confirmation du formulaire Brevo |
+| 15/11/2026 | Le formulaire dans le bandeau ; « Non merci » vrai bouton, aussi visible que l'envoi ; bandeau limité à 40 % de la hauteur visible, clavier compris (demandé) | Refuser doit rester aussi simple qu'accepter ; le rapport doit rester lisible derrière |
+| 15/11/2026 | « Relecture critique » de nouveau citée, dans le libellé de la case des nouveautés (demandé) | Libellé fourni par l'éditeur ; l'annonce avait été retirée de l'encart le 11 novembre |
 
 **Couleurs ajustées** (30/10). *En partie remplacé le 31/10 : le bleu de DESIGN.md (`#0075de`, `#005fb8`, `#e6f3fe`) a laissé la place au bleu encre `#1E4A9A` et à sa teinte `#E8EEF8`, et le fond `#f6f5f4` au papier `#FBFAF7` (voir « Identité visuelle » et « Un site plus chaleureux »). Le texte secondaire `#615d59` et les couleurs d'état restent en vigueur.*
 
@@ -926,4 +956,4 @@ Presque personne ne voyait l'encart, placé tout en bas du rapport (demandé le 
 4. Trancher le point « CPE et calendrier S3 » (Points en suspens).
 5. Vidéo de promotion : lancer le workflow « Vidéo de promotion » (onglet Actions) après le push, puis récupérer l'artefact `video-au-propre`.
 6. Après le lancement : campagne de rappel du 1er décembre à 18 h (le site cesse seul de proposer le rappel), guide de l'oral en janvier, renouvellement du jeton avant le 30 juin 2027.
-7. Après le déploiement de l'inscription native : une vraie inscription avec l'adresse de l'éditeur (`docs/LANCEMENT.md`, « E-mails »), puis `npm run test:prod`.
+7. Après le déploiement de l'inscription simplifiée : deux vraies inscriptions par l'éditeur (`docs/LANCEMENT.md`, « E-mails »), puis `npm run test:prod`.

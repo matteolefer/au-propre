@@ -99,7 +99,7 @@ Le SEO des mentions légales et de la 404 est bas exprès : ces pages sont en `n
 
 **E-mails** (avec une adresse académique, `@ac-….fr`)
 
-- [ ] Inscription par le formulaire de l’encart, dans le rapport en ligne (vraie adresse, les deux listes cochées) : confirmation affichée sur place, e-mail de confirmation de Brevo reçu dans la boîte de réception, pas dans les indésirables ; après le clic sur son lien, le contact figure dans les deux listes de Brevo. C’est la seule vérification d’un vrai envoi : les tests simulent Brevo.
+- [ ] Inscription réelle dans le rapport en ligne, par le bandeau (adresse seule) puis par un encart avec une autre adresse et la case des nouveautés cochée : « C’est noté ! » affiché sur place ; e-mail de confirmation (simple) de Brevo reçu dans la boîte de réception, pas dans les indésirables ; le premier contact dans la liste « Rappel 3 décembre » seulement, le second dans les deux listes. C’est la seule vérification d’un vrai envoi : les tests simulent Brevo.
 - [ ] En-têtes du message (« Afficher l’original ») : SPF, DKIM (`d=au-propre.fr`) et DMARC à « pass ».
 - [ ] Aucun nom de personne dans `From`, `Sender`, `Reply-To` ni `Return-Path`.
 - [ ] Réponse envoyée depuis Gmail par le SMTP de Brevo vers l’adresse académique : reçue, mêmes contrôles d’en-têtes.

@@ -1,99 +1,92 @@
 /**
- * Formulaire d'inscription dans le rapport : adresse, listes, accord, puis envoi
- * à Brevo au clic sur « M’inscrire » (inscription/envoi.ts). Aucune case n'est
- * cochée d'avance ; la liste du rappel l'est seulement quand la personne vient
- * de répondre « Oui, me le rappeler » au bandeau. Même balisage que la version
- * compacte de la page des règles (InscriptionCompacte.astro).
+ * Formulaire d'inscription du rapport et du bandeau : un seul champ, l'adresse.
+ * L'envoi vaut consentement : il inscrit à la liste de la période (champ caché),
+ * plus les nouveautés si leur case, jamais cochée d'avance, l'est. Rien ne part
+ * avant le clic (inscription/envoi.ts). Même balisage que la version de la page
+ * des règles (InscriptionCompacte.astro).
  */
 import { useEffect, useId, useRef, useState } from 'react';
-import { INSCRIPTION } from '../../content/interface.fr';
-import { PAGES_DU_SITE, SITE, type ListeInscription } from '../../content/site';
-import { envoyerInscription, validerSaisie, type ChampEnFaute } from '../inscription/envoi';
+import { INSCRIPTION, type TextesInscription } from '../../content/interface.fr';
+import { PAGES_DU_SITE, SITE } from '../../content/site';
+import { adresseValide, envoyerInscription } from '../inscription/envoi';
 
 const TEXTES = INSCRIPTION.formulaire;
-const { champs } = SITE.inscription;
+const { champs, listes } = SITE.inscription;
 
 interface Proprietes {
-  /** Listes proposées, dans l'ordre des cases. */
-  listes: readonly ListeInscription[];
+  /** Textes de la période : liste envoyée, case proposée, bouton, mention. */
+  textes: TextesInscription;
   /** Vrai dès qu'un des formulaires de la page a été envoyé : la confirmation le remplace. */
   envoyee: boolean;
   onEnvoyee: () => void;
-  /** Change à chaque « Oui, me le rappeler » : coche le rappel et place le focus sur l'adresse. */
-  demandeRappel?: number | undefined;
+  /** Bandeau : libellé du champ masqué (la question en tient lieu), mise en page serrée. */
+  compact?: boolean;
+  /** Bandeau : « Non merci », puis « Fermer », à côté du bouton d'envoi et du même style. */
+  secondaire?: { libelle: string; onClick: () => void } | undefined;
 }
 
-export function FormulaireInscription({ listes, envoyee, onEnvoyee, demandeRappel = 0 }: Proprietes) {
+type Etat = 'pret' | 'adresse-invalide' | 'en-cours' | 'adresse-refusee' | 'echec';
+
+export function FormulaireInscription({ textes, envoyee, onEnvoyee, compact = false, secondaire }: Proprietes) {
   const id = useId();
   const [email, setEmail] = useState('');
-  const [cochees, setCochees] = useState<ReadonlySet<ListeInscription>>(new Set());
-  const [consentement, setConsentement] = useState(false);
-  const [enFaute, setEnFaute] = useState<readonly ChampEnFaute[]>([]);
-  const [envoi, setEnvoi] = useState<'pret' | 'en-cours' | 'adresse-refusee' | 'echec'>('pret');
+  const [option, setOption] = useState(false);
+  const [etat, setEtat] = useState<Etat>('pret');
   const champEmail = useRef<HTMLInputElement>(null);
-  const premiereListe = useRef<HTMLInputElement>(null);
-  const caseConsentement = useRef<HTMLInputElement>(null);
   const piege = useRef<HTMLInputElement>(null);
   const confirmation = useRef<HTMLParagraphElement>(null);
   const envoyeIci = useRef(false);
-
-  useEffect(() => {
-    if (demandeRappel === 0 || !listes.includes('rappel')) return;
-    setCochees((actuelles) => new Set([...actuelles, 'rappel']));
-    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    champEmail.current?.scrollIntoView({ block: 'center', behavior: reduit ? 'auto' : 'smooth' });
-    champEmail.current?.focus({ preventScroll: true });
-  }, [demandeRappel, listes]);
 
   // Le bouton disparaît avec le formulaire : le focus passe à la confirmation qui le remplace.
   useEffect(() => {
     if (envoyee && envoyeIci.current) confirmation.current?.focus();
   }, [envoyee]);
 
+  const boutonSecondaire = secondaire && (
+    <button type="button" className="v-bouton v-bouton--secondaire" onClick={secondaire.onClick}>
+      {secondaire.libelle}
+    </button>
+  );
+
   if (envoyee) {
     return (
-      <p className="v-formulaire-inscription__confirmation" role="status" tabIndex={-1} ref={confirmation}>
-        {TEXTES.confirmation}
-      </p>
+      <div className="v-formulaire-inscription">
+        <p className="v-formulaire-inscription__confirmation" role="status" tabIndex={-1} ref={confirmation}>
+          {TEXTES.confirmation}
+        </p>
+        {boutonSecondaire && <div className="v-actions">{boutonSecondaire}</div>}
+      </div>
     );
   }
 
   const soumettre = async () => {
-    if (envoi === 'en-cours') return;
-    const saisie = {
-      email,
-      listes: listes.filter((liste) => cochees.has(liste)),
-      consentement,
-      piege: piege.current?.value ?? '',
-    };
-    const fautes = validerSaisie(saisie);
-    setEnFaute(fautes);
-    if (fautes[0]) {
-      setEnvoi('pret');
-      ({ email: champEmail, listes: premiereListe, consentement: caseConsentement })[fautes[0]].current?.focus();
+    if (etat === 'en-cours') return;
+    if (!adresseValide(email)) {
+      setEtat('adresse-invalide');
+      champEmail.current?.focus();
       return;
     }
-    setEnvoi('en-cours');
-    const resultat = await envoyerInscription(saisie);
+    setEtat('en-cours');
+    const resultat = await envoyerInscription({
+      email,
+      listes: [textes.liste, ...(textes.option && option ? [textes.option.liste] : [])],
+      piege: piege.current?.value ?? '',
+    });
     if (resultat === 'envoyee') {
       envoyeIci.current = true;
       onEnvoyee();
       return;
     }
-    setEnvoi(resultat);
-    if (resultat === 'adresse-refusee') {
-      setEnFaute(['email']);
-      champEmail.current?.focus();
-    }
+    setEtat(resultat);
+    if (resultat === 'adresse-refusee') champEmail.current?.focus();
   };
 
-  const faute = (champ: ChampEnFaute) => enFaute.includes(champ);
-  const idErreur = (champ: ChampEnFaute) => `${id}-erreur-${champ}`;
-  const decrit = (champ: ChampEnFaute) => (faute(champ) ? idErreur(champ) : undefined);
+  const erreurEmail =
+    etat === 'adresse-invalide' ? TEXTES.erreurEmail : etat === 'adresse-refusee' ? TEXTES.adresseRefusee : null;
 
   return (
     <form
-      className="v-formulaire-inscription"
+      className={`v-formulaire-inscription${compact ? ' v-formulaire-inscription--compact' : ''}`}
       action={SITE.inscription.formulaireUrl}
       method="post"
       noValidate
@@ -103,76 +96,54 @@ export function FormulaireInscription({ listes, envoyee, onEnvoyee, demandeRappe
       }}
     >
       <div className="v-champ">
-        <label className="v-libelle" htmlFor={`${id}-email`}>
+        <label className={compact ? 'v-visuellement-cache' : 'v-libelle'} htmlFor={`${id}-email`}>
           {TEXTES.email}
         </label>
-        <input
-          ref={champEmail}
-          id={`${id}-email`}
-          className="v-saisie"
-          type="email"
-          name={champs.email}
-          autoComplete="email"
-          spellCheck={false}
-          value={email}
-          onChange={(evenement) => setEmail(evenement.target.value)}
-          aria-invalid={faute('email') || undefined}
-          aria-describedby={decrit('email')}
-        />
-        {faute('email') && (
-          <p className="v-erreur-champ" id={idErreur('email')}>
-            {envoi === 'adresse-refusee' ? TEXTES.adresseRefusee : TEXTES.erreurs.email}
-          </p>
-        )}
+        <div className="v-formulaire-inscription__ligne">
+          <div className="v-formulaire-inscription__email">
+            <input
+              ref={champEmail}
+              id={`${id}-email`}
+              className="v-saisie"
+              type="email"
+              name={champs.email}
+              autoComplete="email"
+              spellCheck={false}
+              placeholder={compact ? TEXTES.email : undefined}
+              value={email}
+              onChange={(evenement) => setEmail(evenement.target.value)}
+              aria-invalid={erreurEmail ? true : undefined}
+              aria-describedby={erreurEmail ? `${id}-erreur` : undefined}
+            />
+            {erreurEmail && (
+              <p className="v-erreur-champ" id={`${id}-erreur`}>
+                {erreurEmail}
+              </p>
+            )}
+          </div>
+          <div className="v-actions">
+            <button type="submit" className="v-bouton v-bouton--secondaire" disabled={etat === 'en-cours'}>
+              {etat === 'en-cours' ? TEXTES.envoi : textes.bouton}
+            </button>
+            {boutonSecondaire}
+          </div>
+        </div>
       </div>
 
-      <fieldset className="v-formulaire-inscription__listes" aria-describedby={decrit('listes')}>
-        <legend className="v-libelle">{TEXTES.listes}</legend>
-        {listes.map((liste, rang) => (
-          <label className="v-choix" key={liste}>
-            <input
-              ref={rang === 0 ? premiereListe : undefined}
-              type="checkbox"
-              className="v-case"
-              name={champs.listes}
-              value={SITE.inscription.listes[liste]}
-              checked={cochees.has(liste)}
-              onChange={(evenement) => {
-                const coche = evenement.target.checked;
-                setCochees((actuelles) => new Set([...actuelles].filter((l) => l !== liste).concat(coche ? [liste] : [])));
-              }}
-            />
-            <span>{TEXTES.libellesListes[liste]}</span>
-          </label>
-        ))}
-        {faute('listes') && (
-          <p className="v-erreur-champ" id={idErreur('listes')}>
-            {TEXTES.erreurs.listes}
-          </p>
-        )}
-      </fieldset>
-
-      <div className="v-champ">
-        <label className="v-choix v-formulaire-inscription__consentement">
+      <input type="hidden" name={champs.listes} value={listes[textes.liste]} />
+      {textes.option && (
+        <label className="v-choix v-formulaire-inscription__option">
           <input
-            ref={caseConsentement}
             type="checkbox"
             className="v-case"
-            name={champs.consentement}
-            value="1"
-            checked={consentement}
-            onChange={(evenement) => setConsentement(evenement.target.checked)}
-            aria-invalid={faute('consentement') || undefined}
-            aria-describedby={decrit('consentement')}
+            name={champs.listes}
+            value={listes[textes.option.liste]}
+            checked={option}
+            onChange={(evenement) => setOption(evenement.target.checked)}
           />
-          <span>{TEXTES.consentement}</span>
+          <span>{textes.option.libelle}</span>
         </label>
-        {faute('consentement') && (
-          <p className="v-erreur-champ" id={idErreur('consentement')}>
-            {TEXTES.erreurs.consentement}
-          </p>
-        )}
-      </div>
+      )}
 
       {/* Champ piège du code Brevo : invisible, hors du parcours au clavier, laissé vide. */}
       <div className="v-formulaire-inscription__piege" aria-hidden="true">
@@ -180,19 +151,13 @@ export function FormulaireInscription({ listes, envoyee, onEnvoyee, demandeRappe
       </div>
       <input type="hidden" name={champs.langue} value="fr" />
 
-      <div className="v-actions">
-        <button type="submit" className="v-bouton v-bouton--secondaire" disabled={envoi === 'en-cours'}>
-          {envoi === 'en-cours' ? TEXTES.envoi : TEXTES.bouton}
-        </button>
-      </div>
-      {envoi === 'echec' && (
+      {etat === 'echec' && (
         <p className="v-erreur-champ" role="alert">
           {TEXTES.echec}
         </p>
       )}
       <p className="v-formulaire-inscription__information">
-        {TEXTES.information(SITE.inscription.service)}{' '}
-        <a href={`${PAGES_DU_SITE.confidentialite.chemin}#inscription`}>{INSCRIPTION.confidentialite}</a>
+        {textes.mention} <a href={`${PAGES_DU_SITE.confidentialite.chemin}#inscription`}>{INSCRIPTION.confidentialite}</a>
       </p>
     </form>
   );

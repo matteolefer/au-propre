@@ -3,11 +3,10 @@
  * (et le bandeau de rappel, la première fois), groupes de contrôles, checklist, puis
  * l'inscription de nouveau.
  */
-import { useState } from 'react';
 import { ORDRE_GROUPES, type Rapport as RapportType } from '../../checker/report';
 import type { Source } from '../../checker/types';
 import type { PointChecklist } from '../../content/checklist.fr';
-import { dateEtHeure, PARAMETRES, poidsFichier, RAPPORT } from '../../content/interface.fr';
+import { dateEtHeure, PARAMETRES, poidsFichier, RAPPORT, textesInscription } from '../../content/interface.fr';
 import { rappelEnvoye } from '../../content/session';
 import { inscriptionActive } from '../../content/site';
 import { Checklist } from './Checklist';
@@ -33,7 +32,8 @@ interface Proprietes {
   /** Partagé par les deux encarts, et conservé d'un rapport à l'autre pendant la visite. */
   inscriptionEnvoyee: boolean;
   onInscriptionEnvoyee: () => void;
-  /** Vrai seulement pour le premier rapport de la visite, jusqu'à ce que le bandeau soit fermé. */
+  /** Vrai seulement pour le premier rapport de la visite, jusqu'à ce que le bandeau soit fermé.
+   * Après un envoi depuis le bandeau, il reste ouvert pour montrer la confirmation. */
   panneauOuvert: boolean;
   onFermerPanneau: () => void;
 }
@@ -49,16 +49,14 @@ function sourcesCitees(rapport: RapportType, checklist: readonly PointChecklist[
 export function Rapport(props: Proprietes) {
   const { rapport, titreRef } = props;
   const erreurs = rapport.resume.aCorriger;
-  // Incrémenté par « Oui, me le rappeler » : l'encart du haut coche le rappel et prend le focus.
-  const [demandeRappel, setDemandeRappel] = useState(0);
   const inscription = inscriptionActive();
+  // Inscrit depuis un encart : le bandeau n'a plus lieu d'être.
+  const envoyeeDepuisEncart = () => {
+    props.onInscriptionEnvoyee();
+    props.onFermerPanneau();
+  };
   const encart = (variante: 'haut' | 'bas') => (
-    <Inscription
-      variante={variante}
-      envoyee={props.inscriptionEnvoyee}
-      onEnvoyee={props.onInscriptionEnvoyee}
-      demandeRappel={variante === 'haut' ? demandeRappel : undefined}
-    />
+    <Inscription variante={variante} envoyee={props.inscriptionEnvoyee} onEnvoyee={envoyeeDepuisEncart} />
   );
   return (
     <section className="v-etape v-rapport" aria-labelledby="titre-etape">
@@ -112,13 +110,12 @@ export function Rapport(props: Proprietes) {
         </div>
       </section>
 
-      {inscription && props.panneauOuvert && !props.inscriptionEnvoyee && !rappelEnvoye() && (
+      {inscription && props.panneauOuvert && !rappelEnvoye() && (
         <PanneauRappel
-          onOui={() => {
-            props.onFermerPanneau();
-            setDemandeRappel((n) => n + 1);
-          }}
-          onNon={props.onFermerPanneau}
+          textes={textesInscription()}
+          envoyee={props.inscriptionEnvoyee}
+          onEnvoyee={props.onInscriptionEnvoyee}
+          onFermer={props.onFermerPanneau}
         />
       )}
 

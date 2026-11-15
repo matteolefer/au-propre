@@ -251,58 +251,59 @@ export const RAPPORT = {
   },
 } as const;
 
-/** Textes de l'encart d'inscription pour l'une de ses deux périodes. */
+/** Textes de l'inscription pour l'une de ses deux périodes. */
 export interface TextesInscription {
   titre: string;
   texte: string;
-  /** Listes proposées, dans l'ordre des cases du formulaire. */
-  listes: readonly ListeInscription[];
+  /** Liste toujours envoyée, en champ caché. */
+  liste: ListeInscription;
+  /** Liste ajoutée par une case non cochée d'avance ; null s'il n'y en a pas. */
+  option: { liste: ListeInscription; libelle: string } | null;
+  bouton: string;
+  /** Sous le bouton, en petit, avant le lien vers la politique de confidentialité. */
+  mention: string;
 }
 
 /**
  * Inscription facultative par e-mail, affichée si l'adresse du formulaire est renseignée :
- * dans le rapport (après le résumé, et à la fin) et sur la page des règles. Jusqu'à l'envoi
- * du rappel (SESSION.rappel), le formulaire propose deux listes à cocher : le rappel avant
- * la clôture et les nouveautés. Ensuite, seulement les nouveautés.
+ * dans le rapport (après le résumé, à la fin, et dans le bandeau du premier rapport) et sur
+ * la page des règles. Un seul champ : l'envoi vaut consentement. Jusqu'à l'envoi du rappel
+ * (SESSION.rappel), il inscrit au rappel, et une case ajoute les nouveautés. Ensuite, il
+ * n'inscrit plus qu'aux nouveautés.
  */
 export const INSCRIPTION = {
   avantRappel: {
     titre: 'Recevez un rappel avant la clôture',
     texte: `Le dépôt dans Cyclades ferme le ${SESSION.cloture.date} à ${SESSION.cloture.heure}. Nous vous envoyons un e-mail de rappel avant cette date.`,
-    listes: ['rappel', 'nouveautes'],
+    liste: 'rappel',
+    option: {
+      liste: 'nouveautes',
+      libelle: 'Recevoir aussi les nouveautés d’Au propre (relecture critique, sessions suivantes)',
+    },
+    bouton: 'Recevoir le rappel',
+    mention: `Un e-mail le ${SESSION.rappel.date}, désinscription en un clic.`,
   },
   apresRappel: {
     titre: 'Recevez les nouveautés d’Au propre',
     texte: 'Dont un guide pour préparer l’oral, envoyé en janvier.',
-    listes: ['nouveautes'],
+    liste: 'nouveautes',
+    option: null,
+    bouton: 'Recevoir les nouveautés',
+    mention: 'Désinscription en un clic.',
   },
   formulaire: {
     email: 'Votre adresse e-mail',
-    listes: 'Ce que vous souhaitez recevoir',
-    libellesListes: {
-      rappel: `Un rappel avant la clôture du ${SESSION.cloture.dateCourte}`,
-      nouveautes: 'Les nouveautés d’Au propre, dont un guide pour préparer l’oral, envoyé en janvier',
-    },
-    consentement:
-      'J’accepte de recevoir les e-mails d’Au propre correspondant aux listes cochées. Je peux me désinscrire à tout moment en un clic.',
-    bouton: 'M’inscrire',
     envoi: 'Envoi en cours…',
-    information: (service: string) =>
-      `En cliquant sur «${ESP}M’inscrire${ESP}», votre adresse et vos choix sont envoyés à ${service}, qui gère nos e-mails. Rien de votre dossier n’est envoyé.`,
-    erreurs: {
-      email: 'Saisissez une adresse e-mail complète, avec un @ suivi du nom de domaine.',
-      listes: 'Cochez au moins une case.',
-      consentement: 'Cochez cette case pour vous inscrire.',
-    },
+    erreurEmail: 'Saisissez une adresse e-mail complète, avec un @ suivi du nom de domaine.',
     adresseRefusee: 'Cette adresse e-mail ne semble pas valide. Vérifiez-la et réessayez.',
     echec: 'L’inscription n’a pas pu être enregistrée. Réessayez dans quelques instants.',
-    confirmation: `Merci${FINE}! Un e-mail de confirmation vient de vous être envoyé${ESP}: cliquez sur le lien qu’il contient pour valider votre inscription.`,
+    confirmation: `C’est noté${FINE}! Un e-mail de confirmation vient de vous être envoyé.`,
   },
-  /** Bandeau proposé une fois par visite, après le premier rapport. */
+  /** Bandeau proposé une fois par visite, avec le premier rapport : le même formulaire. */
   panneau: {
     question: `Voulez-vous un rappel avant la clôture du ${SESSION.cloture.dateCourte}${FINE}?`,
-    oui: 'Oui, me le rappeler',
     non: 'Non merci',
+    fermer: 'Fermer',
   },
   independance: 'Votre e-mail n’est jamais lié à votre dossier.',
   confidentialite: 'Politique de confidentialité',

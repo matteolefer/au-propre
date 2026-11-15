@@ -57,17 +57,19 @@ export const SITE = {
   inscription: {
     /**
      * Adresse d'envoi du formulaire Brevo (attribut action du code d'intégration).
-     * Le formulaire est dans nos pages ; la saisie ne part qu'au clic sur
-     * « M’inscrire ». Vide : l'encart d'inscription et la section correspondante
+     * Le formulaire est dans nos pages ; la saisie ne part qu'au clic sur son
+     * bouton. Vide : l'encart d'inscription et la section correspondante
      * de la politique de confidentialité ne s'affichent pas.
      */
     formulaireUrl:
       'https://c2547e2f.sibforms.com/serve/MUIFAG7uOMqnIlNWeWHh5-mtsRkyGbkQHjYNcosuFD7D_VUu_-KWHS5OCBbyVjVJvHoc9LD4uX-JEWbClW39zMN0RnRsUnzQ_qOliJz5eGNZR9HJGMRRYAOStVaiJLUwT7rFQXzVcMtwQdR_xaHPNygcxM_B3fwYvGrqe4PyACNa7t7WhYxQsDYBvo3n_7ZPuWQfTzB7_1NfkTDx8g==',
-    /** Noms des champs, repris tels quels du code d'intégration Brevo. */
+    /**
+     * Noms des champs, repris tels quels du code d'intégration Brevo. Plus de case
+     * d'accord (OPT_IN) depuis le 15 novembre 2026 : l'envoi du formulaire vaut consentement.
+     */
     champs: {
       email: 'EMAIL',
       listes: 'lists_27[]',
-      consentement: 'OPT_IN',
       /** Champ piège contre les robots : toujours envoyé vide. */
       piege: 'email_address_check',
       langue: 'locale',
