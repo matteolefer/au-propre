@@ -2,7 +2,7 @@
 
 Mis à jour le 15 novembre 2026. Objectif : V1 en ligne sous 48 heures (prévue vers le 10 novembre 2026), dépôt des dossiers au plus tard le 3 décembre 2026 à 23 h 59.
 
-**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page (15 novembre).
+**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page (15 novembre).
 
 **Tests** : 571 tests Vitest, 306 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
 
@@ -689,6 +689,39 @@ Une page par concours visé, pour le référencement (demandé le 11 novembre 20
 
 **Tests** : `tests/content/pages-concours.test.ts` (5 adresses, chaque concours du vérificateur couvert une fois, chaque point sourcé par une source de `SOURCES`, R18, sources du CPE, pas de date ni de S3 pour le CPE, typographie, mots interdits) ; `tests/e2e/pages.spec.ts` (h1, règles sourcées, lien vers le vérificateur, section de `/regles/`, pied de page) ; pages ajoutées aux tests d'échelle et de réseau.
 
+## Vidéo de promotion : terminée
+
+Les deux MP4 de la vidéo de 29 s (carré 1080 × 1080 pour les groupes Facebook, vertical 1080 × 1920 pour les stories et Reels), tirés du prototype validé (demandé le 11 novembre 2026, plan validé). Outil hors du site : rien n'est construit ni déployé avec lui.
+
+**Fichiers**
+
+- `outils/video/source.html` : le prototype (renommé), page autonome animée par une variable de temps `t`, son synthétisé en Web Audio (`buildEvents()`). Ouvert tel quel, c'est l'aperçu interactif.
+- `outils/video/rendre.mjs` : le rendu. Usage : `node outils/video/rendre.mjs`, sortie dans `outils/video/sortie/` (ignoré par Git).
+- `.github/workflows/video.yml` : workflow séparé, lancé à la main (`workflow_dispatch`), qui publie l'artefact `video-au-propre` (2 MP4 et 2 miniatures, conservés 30 jours). `deploiement.yml` et `package.json` sont inchangés.
+
+**Mode rendu** (`source.html?rendu=carre` ou `?rendu=vertical`)
+
+- Une seule scène, à l'échelle 1, sans l'interface ni boucle d'animation. `window.allerA(t)` dessine l'image exacte à l'instant `t`.
+- `window.renduPret` attend `document.fonts.ready` et charge chaque graisse utilisée (Inter 400 à 700, Source Serif 4 600 et 700). Si une police manque, le rendu échoue : jamais d'image en police de secours.
+- `window.rendreAudio()` rend toute la bande son dans un `OfflineAudioContext` à 48 kHz, avec les mêmes événements (`buildEvents()`) et la même chaîne de sortie que l'aperçu (fonctions partagées `preparerContexte`, `creerSession`). Le bruit blanc y suit une suite fixe : le son est le même à chaque rendu (écart maximal de 2 × 10⁻⁷, arrondis de Chromium). Sortie : WAV 32 bits flottants, en base64.
+
+**Rendu** (`rendre.mjs`, environ 2 min 30 en local)
+
+- Chromium de Playwright 1.52.0 (version épinglée du projet), 870 images à 30 i/s par format, envoyées directement à ffmpeg.
+- MP4 H.264 High niveau 4.1 (CRF 18), `yuv420p`, couleurs converties et marquées BT.709 (`setparams` : sinon la courbe sRGB des PNG passe dans le fichier), son AAC 192 kb/s à 48 kHz, `-movflags +faststart`.
+- Sonie : la bande son brute est à -21,8 LUFS avec des crêtes à -2,4 dBTP (impacts, grosses caisses). Un gain linéaire seul dépasserait la crête, et `loudnorm` passerait en mode dynamique en restant vers -16 LUFS. Le script cherche donc le plus petit gain qui, suivi d'un limiteur à -2,5 dBFS (`alimiter`), atteint -14,25 LUFS ; `loudnorm` finit par un gain linéaire (seconde passe, valeurs mesurées). Résultat : -14,04 LUFS, crête -1,45 dBTP après AAC ; les crêtes les plus fortes sont réduites d'environ 12 dB.
+- Miniature PNG par format à t = 2,8 s : `au-propre-carre-miniature.png`, `au-propre-vertical-miniature.png`.
+- Contrôle final : le script échoue si un MP4 n'a pas la bonne taille, 870 images, 30 i/s, `yuv420p`, BT.709, un son AAC à 48 kHz, une sonie à ±0,5 LU de -14 LUFS et une crête vraie sous -1 dBTP.
+
+**Changements par rapport au prototype validé**
+
+- Chiffre d'ouverture : **112 dossiers écartés sur 1 252**, session 2026 (au lieu de 102 sur 1 144, session 2025), source à l'écran. Série « Et ça revient chaque année » : 2024 · 86, 2025 · 102, 2026 · 112. Vérifié dans les rapports du jury CAPES interne et CAER-CAPES d'histoire-géographie : [2024](https://devenirenseignant.gouv.fr/media/14164/download) (86 sur 1 132), [2025](https://www.devenirenseignant.gouv.fr/media/17406/download) (102 sur 1 144, dont 93 hors-normes), [2026](https://www.devenirenseignant.gouv.fr/media/20558/download) (112 sur 1 252, soit 8,9 % : 96 hors-normes et 16 erreurs d'inscription).
+- Sous-titre : « pour non-respect des règles » au lieu de « des règles de forme » : les erreurs d'inscription ne sont pas des fautes de forme.
+- Accroche « Vous préparez votre dossier RAEP ? » au-dessus du chiffre, visible dès la première image (validé le 11 novembre) : sans elle, la vidéo ne disait de quoi elle parle qu'à 1,75 s, trop tard pour qui la voit passer sans contexte dans un fil. Taille des titres des autres scènes ; rythme et son inchangés.
+- Échelle des barres : la plus longue garde la longueur du prototype (sinon « 112 » touchait le bord en vertical).
+- Logo de la scène finale : copie à l'identique de `public/brand/logo-clair.svg` (carré) et `logo-empile-clair.svg` (vertical), à la place du dessin approché. Même mouvement (l'icône apparaît, la coche se trace, le nom se dévoile) ; l'image finale est celle du fichier.
+- Inchangés : rythme, textes, style, son. Les scènes non concernées sont identiques à l'image près au prototype (comparaison PSNR).
+
 ## Inscription par e-mail plus visible, formulaire natif : terminée
 
 Presque personne ne voyait l'encart, placé tout en bas du rapport (demandé le 15 novembre 2026, plan validé). L'inscription reste facultative : le rapport complet s'affiche sans e-mail. SPEC §4.5 et CLAUDE.md (« Hors périmètre V1 ») mis à jour : le lien vers le formulaire hébergé par Brevo est remplacé par un formulaire natif.
@@ -819,6 +852,8 @@ Presque personne ne voyait l'encart, placé tout en bas du rapport (demandé le 
 | 11/11/2026 | Pages du CAPLP et du CAPET : erreurs tirées des rapports de jury du CAPES interne, signalées comme telles (validé) | Aucun rapport de jury de ces concours n'a été lu en entier ; les règles de forme sont communes (S2) |
 | 11/11/2026 | Page du CPE sans date de dépôt : « Avant la date limite indiquée dans votre espace Cyclades » | Le calendrier S3 ne couvre pas le CPE ; aucune page officielle du CPE n'a pu être lue (403) |
 | 11/11/2026 | Une seule route `[concours].astro` ; l'année reste écrite en clair dans `site.ts` | `site.ts` est lu par Playwright, qui ne charge pas les imports sans extension ; un test Vitest compare les titres à `SESSION.annee` |
+| 11/11/2026 | Vidéo : 112 (et non 96) en ouverture | Le 102 validé pour 2025 compte tous les dossiers écartés, erreurs d'inscription comprises ; 112 est le chiffre comparable en 2026, celui du site et du rapport (« près de 9 % ») |
+| 11/11/2026 | Vidéo rendue dans l'image officielle de Playwright 1.52.0, ffmpeg installé par apt, aucune dépendance npm ajoutée | Même Chromium qu'en local, aucun `playwright install` (GHSA-7mvr-c777-76hp) |
 | 15/11/2026 | Formulaire natif aussi sur la page des règles (validé) | Un seul mécanisme sur tout le site, une seule description dans la politique de confidentialité |
 | 15/11/2026 | Bandeau de rappel fixé en bas, non modal (validé), plutôt qu'une fenêtre modale | Il n'interrompt pas la lecture du rapport et ne prend pas le focus |
 | 15/11/2026 | Envoi au point `?isAjax=1` de Brevo, avec `fetch`, sans cookie ni référent | Seul moyen d'afficher la confirmation sur place sans script ni iframe de Brevo ; protocole non documenté, repris de son script, surveillé par le test de production |
@@ -889,5 +924,6 @@ Presque personne ne voyait l'encart, placé tout en bas du rapport (demandé le 
 2. Domaine personnalisé, `www`, règles de redirection (http vers https, www vers le domaine), variable `PRODUCTION_ACTIVE`, puis `npm run test:prod`.
 3. Vérifications à la main : Safari, Lighthouse, Search Console (dont la demande d'indexation des 5 pages par concours), e-mails, statistiques côté serveur.
 4. Trancher le point « CPE et calendrier S3 » (Points en suspens).
-5. Après le lancement : campagne de rappel du 1er décembre à 18 h (le site cesse seul de proposer le rappel), guide de l'oral en janvier, renouvellement du jeton avant le 30 juin 2027.
-6. Après le déploiement de l'inscription native : une vraie inscription avec l'adresse de l'éditeur (`docs/LANCEMENT.md`, « E-mails »), puis `npm run test:prod`.
+5. Vidéo de promotion : lancer le workflow « Vidéo de promotion » (onglet Actions) après le push, puis récupérer l'artefact `video-au-propre`.
+6. Après le lancement : campagne de rappel du 1er décembre à 18 h (le site cesse seul de proposer le rappel), guide de l'oral en janvier, renouvellement du jeton avant le 30 juin 2027.
+7. Après le déploiement de l'inscription native : une vraie inscription avec l'adresse de l'éditeur (`docs/LANCEMENT.md`, « E-mails »), puis `npm run test:prod`.
