@@ -245,6 +245,12 @@ test('confidentialité : statistiques hors du vérificateur, e-mails de contact,
   await expect(inscription).toContainText('Votre consentement, que vous pouvez retirer à tout moment.');
   await expect(inscription).toContainText('Jusqu’à votre désinscription, et au plus 3\u00A0ans après votre dernier contact actif');
   await expect(inscription).toContainText('En un clic, par le lien présent dans chaque e-mail.');
+  // Formulaire dans nos pages : ce qui part, quand, et rien du dossier.
+  await expect(inscription).toContainText('Votre adresse e-mail, les listes cochées, votre accord et la langue du formulaire.');
+  await expect(inscription).toContainText('Rien ne part avant votre clic sur « M’inscrire »');
+  await expect(inscription).toContainText('la page lui envoie directement ces données, sans cookie.');
+  await expect(inscription).toContainText('Rien de votre fichier ni de votre rapport n’est envoyé à Brevo, pas même l’adresse de la page');
+  await expect(inscription).not.toContainText('hébergé par');
   await expect(inscription.getByRole('link', { name: SITE.inscription.conservationSource.libelle })).toHaveAttribute(
     'href',
     SITE.inscription.conservationSource.url,
@@ -259,86 +265,6 @@ test('adresses e-mail protégées de l’obfuscation de Cloudflare dans le HTML 
     const protegees = html.match(/<!--email_off--><a href="mailto:contact@au-propre\.fr">contact@au-propre\.fr<\/a><!--\/email_off-->/g);
     expect(protegees?.length, infos.chemin).toBe(html.match(/contact@au-propre\.fr<\/a>/g)?.length);
   }
-});
-
-/** Juste avant et juste à l'heure de l'envoi du rappel (SESSION.rappel : 1er décembre 2026, 18 h à Paris). */
-const AVANT_ENVOI = new Date('2026-12-01T16:59:00Z');
-const ENVOI = new Date('2026-12-01T17:00:00Z');
-
-test('encart d’inscription : absent sans adresse de formulaire, sinon lien direct sans paramètre', async ({ page }) => {
-  await page.clock.setFixedTime(AVANT_ENVOI);
-  await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
-  const titre = page.getByRole('heading', { name: 'Recevez un rappel avant la clôture' });
-  if (!inscriptionActive()) {
-    await expect(titre).toHaveCount(0);
-    await page.goto('/confidentialite/');
-    await expect(page.locator('#inscription')).toHaveCount(0);
-    return;
-  }
-  await expect(titre).toBeVisible();
-  const lien = page.getByRole('link', { name: /M’inscrire au rappel/ });
-  await expect(lien).toHaveAttribute('href', SITE.inscription.formulaireUrl);
-  await expect(lien).toHaveAttribute('target', '_blank');
-  await expect(lien).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(page.getByText('Votre e-mail n’est jamais lié à votre dossier.')).toBeVisible();
-  await expect(page.locator('.v-inscription')).toContainText('Le dépôt dans Cyclades ferme le jeudi 3\u00A0décembre 2026 à 23\u00A0h\u00A059.');
-  // Juste après le rapport : la checklist le précède, rien d'affiché ne le suit.
-  const suivants = await page.locator('.v-inscription ~ *').evaluateAll((elements) =>
-    elements.filter((element) => getComputedStyle(element).display !== 'none').length,
-  );
-  expect(suivants).toBe(0);
-  await expect(page.locator('.v-checklist + .v-inscription, .v-checklist ~ .v-inscription')).toHaveCount(1);
-});
-
-test('encart d’inscription après l’envoi du rappel : seulement les nouveautés, bouton « M’inscrire »', async ({ page }) => {
-  test.skip(!inscriptionActive(), 'Adresse du formulaire non renseignée');
-  await page.clock.setFixedTime(ENVOI);
-  await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
-  const encart = page.locator('.v-inscription');
-  await expect(encart.getByRole('heading', { name: 'Recevez les nouveautés d’Au propre' })).toBeVisible();
-  await expect(encart).toContainText('Dont un guide pour préparer l’oral, envoyé en janvier.');
-  await expect(encart).not.toContainText(/rappel|clôture/);
-  const lien = encart.getByRole('link', { name: 'M’inscrire (nouvel onglet)', exact: true });
-  await expect(lien).toHaveAttribute('href', SITE.inscription.formulaireUrl);
-  await expect(lien).toHaveAttribute('rel', 'noopener noreferrer');
-});
-
-test('page des règles : version compacte de l’encart, même lien sans référent', async ({ page }) => {
-  await page.clock.setFixedTime(AVANT_ENVOI);
-  await page.goto('/regles/');
-  const encart = page.getByRole('complementary', { name: 'Inscription par e-mail' });
-  if (!inscriptionActive()) {
-    await expect(encart).toHaveCount(0);
-    return;
-  }
-  await expect(encart).toBeVisible();
-  await expect(encart.getByText('Recevez un rappel avant la clôture')).toBeVisible();
-  await expect(encart.getByText('Le dépôt dans Cyclades ferme le jeudi 3\u00A0décembre 2026 à 23\u00A0h\u00A059.')).toBeVisible();
-  await expect(encart.getByText(/dont un guide pour préparer l’oral, envoyé en janvier\./)).toBeVisible();
-  await expect(encart.getByText('Recevez les nouveautés d’Au propre')).toBeHidden();
-  const lien = encart.getByRole('link', { name: /M’inscrire au rappel/ });
-  await expect(lien).toHaveAttribute('href', SITE.inscription.formulaireUrl);
-  await expect(lien).toHaveAttribute('target', '_blank');
-  await expect(lien).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(encart.getByRole('link', { name: 'Politique de confidentialité' })).toHaveAttribute('href', '/confidentialite/#inscription');
-});
-
-test('page des règles après l’envoi du rappel : le script ne montre plus que les nouveautés', async ({ page }) => {
-  test.skip(!inscriptionActive(), 'Adresse du formulaire non renseignée');
-  // La page est construite avant l'envoi : c'est le script qui change la variante, sans nouveau déploiement.
-  await page.clock.setFixedTime(ENVOI);
-  await page.goto('/regles/');
-  const encart = page.getByRole('complementary', { name: 'Inscription par e-mail' });
-  const nouveautes = encart.locator('[data-variante="nouveautes"]');
-  await expect(nouveautes).toBeVisible();
-  await expect(nouveautes).toContainText('Recevez les nouveautés d’Au propre');
-  await expect(nouveautes).toContainText('Dont un guide pour préparer l’oral, envoyé en janvier.');
-  await expect(nouveautes).not.toContainText(/rappel|clôture/);
-  await expect(encart.locator('[data-variante="rappel"]')).toBeHidden();
-  const visibles = encart.getByRole('link', { name: /^M’inscrire/ });
-  await expect(visibles).toHaveCount(1);
-  await expect(visibles).toHaveAccessibleName('M’inscrire (nouvel onglet)');
-  await expect(visibles).toHaveAttribute('href', SITE.inscription.formulaireUrl);
 });
 
 test('bouton principal : variante de survol et anneau de focus visible', async ({ page, isMobile }) => {

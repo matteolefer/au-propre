@@ -37,7 +37,7 @@ test('aucune requête réseau ne transporte le PDF', async ({ page, baseURL }) =
   await remplirParametres(page, { fichier: cheminFixture('01_conforme_word.pdf') });
   await lireJusquAuDecoupage(page);
   await confirmerDecoupage(page);
-  await page.getByRole('checkbox').first().check();
+  await page.locator('.v-checklist').getByRole('checkbox').first().check();
 
   expect(refusees).toEqual([]);
   expect(websockets).toEqual([]);
@@ -56,7 +56,7 @@ test('aucune requête réseau ne transporte le PDF', async ({ page, baseURL }) =
   for (const requete of apres) expect(requete.url(), requete.url()).toMatch(/\/_astro\/.+\.js$/);
 });
 
-test('pages de contenu : seule requête vers un autre site, la balise de statistiques (ni police externe, ni autre script)', async ({
+test('pages de contenu : seule requête vers un autre site, la balise de statistiques (ni police externe, ni script d’un autre site)', async ({
   page,
   baseURL,
 }) => {
@@ -81,7 +81,10 @@ test('pages de contenu : seule requête vers un autre site, la balise de statist
     if (requete.url() === SITE.statistiques.script) continue;
     expect(new URL(requete.url()).origin, requete.url()).toBe(origine);
   }
-  // Le seul script des pages de contenu est la balise de statistiques.
+  // Le seul script venu d'un autre site est la balise de statistiques ; les autres sont
+  // ceux du site (formulaire d'inscription de la page des règles).
   const scripts = requetes.filter((r) => r.resourceType() === 'script').map((r) => r.url());
-  expect(new Set(scripts)).toEqual(new Set(statistiquesActives() ? [SITE.statistiques.script] : []));
+  const scriptsAilleurs = scripts.filter((url) => new URL(url).origin !== origine);
+  expect(new Set(scriptsAilleurs)).toEqual(new Set(statistiquesActives() ? [SITE.statistiques.script] : []));
+  for (const url of scripts.filter((u) => new URL(u).origin === origine)) expect(url).toMatch(/\/_astro\/.+\.js$/);
 });

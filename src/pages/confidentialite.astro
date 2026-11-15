@@ -18,7 +18,7 @@ const statistiques = statistiquesActives();
       Votre dossier est analysé dans votre navigateur et n’est jamais envoyé. Cette page dit ce que le site
       traite, où, et ce qu’il ne collecte jamais.
     </p>
-    <p class="p-maj">Mise à jour le 11&nbsp;novembre 2026.</p>
+    <p class="p-maj">Mise à jour le 15&nbsp;novembre 2026.</p>
 
     <section class="p-section" aria-labelledby="dossier">
       <h2 id="dossier">Votre dossier</h2>
@@ -145,8 +145,9 @@ const statistiques = statistiquesActives();
           <h2 id="inscription">Inscription facultative par e-mail</h2>
           <div class="p-prose">
             <p>
-              Sous le rapport et sur la page des règles, vous pouvez demander un rappel avant la clôture du dépôt
-              et, si vous le choisissez, les nouveautés d’Au propre. Cette inscription est facultative.
+              Dans le rapport et sur la page des règles, vous pouvez demander un rappel avant la clôture du dépôt
+              et, si vous le choisissez, les nouveautés d’Au propre. Cette inscription est facultative&nbsp;: le
+              rapport s’affiche en entier sans elle.
             </p>
             <dl>
               <dt>Finalités</dt>
@@ -156,17 +157,25 @@ const statistiques = statistiquesActives();
               </dd>
               <dt>Base légale</dt>
               <dd>Votre consentement, que vous pouvez retirer à tout moment.</dd>
+              <dt>Ce qui est envoyé</dt>
+              <dd>
+                Votre adresse e-mail, les listes cochées, votre accord et la langue du formulaire. Rien ne part avant
+                votre clic sur «&nbsp;M’inscrire&nbsp;»&nbsp;: jusque-là, ce que vous saisissez reste dans la page.
+              </dd>
               <dt>Prestataire</dt>
               <dd>
-                Le formulaire est hébergé par {SITE.inscription.service}, société française qui gère l’envoi des
-                e-mails. Vous y cochez les listes qui vous intéressent et donnez votre accord, puis vous confirmez
-                l’inscription par un lien reçu par e-mail. {SITE.inscription.service} traite ces données selon{' '}
-                <a href={SITE.inscription.politiqueUrl}>sa politique de confidentialité</a>.
+                {SITE.inscription.service}, société française qui gère l’envoi des e-mails. Au clic sur
+                «&nbsp;M’inscrire&nbsp;», la page lui envoie directement ces données, sans cookie. Comme tout service
+                en ligne, il reçoit aussi l’adresse IP de votre connexion. Vous confirmez ensuite l’inscription par un
+                lien reçu par e-mail. {SITE.inscription.service} agit pour notre compte et selon nos instructions, et
+                traite ces données selon <a href={SITE.inscription.politiqueUrl}>sa politique de confidentialité</a>.
+                D’après {SITE.inscription.service}, il peut aussi utiliser certaines de ces données pour la sécurité
+                de sa plateforme, par exemple pour repérer des tentatives de fraude.
               </dd>
               <dt>Aucun lien avec votre dossier</dt>
               <dd>
-                Le formulaire s’ouvre sans aucune information sur votre fichier ni sur votre rapport, et le site ne
-                transmet rien à {SITE.inscription.service}.
+                Rien de votre fichier ni de votre rapport n’est envoyé à {SITE.inscription.service}, pas même
+                l’adresse de la page d’où vous vous inscrivez.
               </dd>
               <dt>Conservation</dt>
               <dd>

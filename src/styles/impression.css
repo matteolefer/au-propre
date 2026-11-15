@@ -1,16 +1,18 @@
 /*
  * Impression du rapport : seul le rapport s'imprime. Les sources gardent leur
  * libellé dans chaque contrôle ; leurs adresses complètes sont listées une
- * seule fois à la fin (« Sources citées »). Le formulaire, le découpage et les
- * boutons sont masqués. L'en-tête et le pied de page du site sont réglés
- * pour l'impression dans layouts/Base.astro.
+ * seule fois à la fin (« Sources citées »). Le formulaire, le découpage, les
+ * boutons, l'inscription et le bandeau de rappel sont masqués. L'en-tête et
+ * le pied de page du site sont réglés pour l'impression dans layouts/Base.astro.
  */
 @media print {
   @page {
     margin: 1.5cm;
   }
 
+  /* !important : la marge réservée sous le bandeau de rappel est posée en style direct. */
   body {
+    padding-bottom: 0 !important;
     background: #fff;
     color: #000;
     font-size: 11pt;
@@ -22,6 +24,7 @@
   .v-page__chapo,
   .v-actions,
   .v-inscription,
+  .v-panneau-rappel,
   noscript {
     display: none !important;
   }

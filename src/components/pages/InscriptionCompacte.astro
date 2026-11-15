@@ -1,8 +1,10 @@
 ---
 /**
- * Version compacte de l'encart d'inscription (page des règles) : mêmes textes
- * et même lien que sous le rapport, ouvert tel quel dans un nouvel onglet, sans
- * référent. Rien ne s'affiche tant que l'adresse du formulaire est vide.
+ * Version compacte de l'encart d'inscription (page des règles) : le même
+ * formulaire que dans le rapport (FormulaireInscription.tsx), en HTML statique.
+ * Le script, livré depuis le site, le contrôle et l'envoie au service d'e-mail
+ * au clic sur « M’inscrire » (inscription/envoi.ts) : rien ne part avant. Rien
+ * ne s'affiche tant que l'adresse du formulaire est vide.
  *
  * Les deux périodes sont dans la page : la variante visible est celle de la
  * date de construction, puis le script corrige selon l'heure de l'ordinateur.
@@ -16,6 +18,8 @@ const variantes = [
   { cle: 'rappel', textes: INSCRIPTION.avantRappel, visible: !rappelEnvoye() },
   { cle: 'nouveautes', textes: INSCRIPTION.apresRappel, visible: rappelEnvoye() },
 ];
+const TEXTES = INSCRIPTION.formulaire;
+const { champs, listes } = SITE.inscription;
 ---
 
 {
@@ -23,29 +27,161 @@ const variantes = [
     <aside class="p-panneau p-rappel" aria-label="Inscription par e-mail" data-envoi-rappel={SESSION.rappel.iso}>
       {variantes.map(({ cle, textes, visible }) => (
         <div data-variante={cle} hidden={!visible}>
-          <div class="p-fin">
-            <p>{textes.titre}</p>
-            <a class="v-bouton v-bouton--secondaire" href={SITE.inscription.formulaireUrl} target="_blank" rel="noopener noreferrer">
-              {textes.bouton}
-              <span class="v-visuellement-cache"> {INSCRIPTION.nouvelOnglet}</span>
-            </a>
-          </div>
-          <p class="p-aide">
-            {textes.texte} {textes.option}{' '}
-            <a href={`${PAGES_DU_SITE.confidentialite.chemin}#inscription`}>{INSCRIPTION.confidentialite}</a>
-          </p>
+          <p class="p-rappel__titre">{textes.titre}</p>
+          <p class="p-aide">{textes.texte}</p>
         </div>
       ))}
+      <form class="v-formulaire-inscription" action={SITE.inscription.formulaireUrl} method="post" novalidate data-inscription>
+        <div class="v-champ">
+          <label class="v-libelle" for="inscription-email">{TEXTES.email}</label>
+          <input
+            id="inscription-email"
+            class="v-saisie"
+            type="email"
+            name={champs.email}
+            autocomplete="email"
+            spellcheck="false"
+            aria-describedby="inscription-erreur-email"
+          />
+          <p class="v-erreur-champ" id="inscription-erreur-email" data-erreur="email" hidden>{TEXTES.erreurs.email}</p>
+          <p class="v-erreur-champ" id="inscription-adresse-refusee" data-erreur="adresse-refusee" hidden>
+            {TEXTES.adresseRefusee}
+          </p>
+        </div>
+
+        <fieldset class="v-formulaire-inscription__listes" aria-describedby="inscription-erreur-listes">
+          <legend class="v-libelle">{TEXTES.listes}</legend>
+          <label class="v-choix" data-variante="rappel" hidden={rappelEnvoye()}>
+            <input type="checkbox" class="v-case" name={champs.listes} value={listes.rappel} data-liste="rappel" />
+            <span>{TEXTES.libellesListes.rappel}</span>
+          </label>
+          <label class="v-choix">
+            <input type="checkbox" class="v-case" name={champs.listes} value={listes.nouveautes} data-liste="nouveautes" />
+            <span>{TEXTES.libellesListes.nouveautes}</span>
+          </label>
+          <p class="v-erreur-champ" id="inscription-erreur-listes" data-erreur="listes" hidden>{TEXTES.erreurs.listes}</p>
+        </fieldset>
+
+        <div class="v-champ">
+          <label class="v-choix v-formulaire-inscription__consentement">
+            <input
+              type="checkbox"
+              class="v-case"
+              name={champs.consentement}
+              value="1"
+              aria-describedby="inscription-erreur-consentement"
+              data-consentement
+            />
+            <span>{TEXTES.consentement}</span>
+          </label>
+          <p class="v-erreur-champ" id="inscription-erreur-consentement" data-erreur="consentement" hidden>
+            {TEXTES.erreurs.consentement}
+          </p>
+        </div>
+
+        <div class="v-formulaire-inscription__piege" aria-hidden="true">
+          <input type="text" name={champs.piege} value="" tabindex="-1" autocomplete="off" />
+        </div>
+        <input type="hidden" name={champs.langue} value="fr" />
+
+        <div class="v-actions">
+          <button type="submit" class="v-bouton v-bouton--secondaire" data-bouton={TEXTES.bouton} data-envoi={TEXTES.envoi}>
+            {TEXTES.bouton}
+          </button>
+        </div>
+        <p class="v-erreur-champ" role="alert" data-erreur="echec" hidden>{TEXTES.echec}</p>
+        <p class="v-formulaire-inscription__information">
+          {TEXTES.information(SITE.inscription.service)}{' '}
+          <a href={`${PAGES_DU_SITE.confidentialite.chemin}#inscription`}>{INSCRIPTION.confidentialite}</a>
+        </p>
+      </form>
+      <p class="v-formulaire-inscription__confirmation" role="status" tabindex="-1" data-confirmation hidden>
+        {TEXTES.confirmation}
+      </p>
     </aside>
   )
 }
 
 <script>
-  // Même calcul que rappelEnvoye() (src/content/session.ts), sans charger ce module dans la page.
+  import type { ListeInscription } from '../../content/site';
+  import { envoyerInscription, validerSaisie, type ChampEnFaute } from '../inscription/envoi';
+
   for (const encart of document.querySelectorAll<HTMLElement>('[data-envoi-rappel]')) {
+    // Même calcul que rappelEnvoye() (src/content/session.ts), sans charger ce module dans la page.
     const envoye = Date.now() >= Date.parse(encart.dataset['envoiRappel'] ?? '');
     for (const variante of encart.querySelectorAll<HTMLElement>('[data-variante]')) {
       variante.hidden = (variante.dataset['variante'] === 'nouveautes') !== envoye;
     }
+    const formulaire = encart.querySelector<HTMLFormElement>('[data-inscription]');
+    const confirmation = encart.querySelector<HTMLElement>('[data-confirmation]');
+    if (!formulaire || !confirmation) continue;
+    const element = <T extends Element>(selecteur: string) => formulaire.querySelector<T>(selecteur);
+    const erreur = (cle: string) => element<HTMLElement>(`[data-erreur="${cle}"]`);
+    const champEmail = element<HTMLInputElement>('input[type="email"]');
+    const caseConsentement = element<HTMLInputElement>('[data-consentement]');
+    const piege = element<HTMLInputElement>('.v-formulaire-inscription__piege input');
+    const bouton = element<HTMLButtonElement>('button[type="submit"]');
+    let enCours = false;
+
+    /** Affiche les erreurs de la saisie (et seulement elles) ; aria-invalid suit. */
+    const signaler = (fautes: readonly (ChampEnFaute | 'adresse-refusee' | 'echec')[]) => {
+      for (const cle of ['email', 'adresse-refusee', 'listes', 'consentement', 'echec']) {
+        const message = erreur(cle);
+        if (message) message.hidden = !fautes.includes(cle as ChampEnFaute);
+      }
+      const emailEnFaute = fautes.includes('email') || fautes.includes('adresse-refusee');
+      champEmail?.setAttribute('aria-invalid', String(emailEnFaute));
+      champEmail?.setAttribute('aria-describedby', fautes.includes('adresse-refusee') ? 'inscription-adresse-refusee' : 'inscription-erreur-email');
+      caseConsentement?.setAttribute('aria-invalid', String(fautes.includes('consentement')));
+    };
+
+    formulaire.addEventListener('submit', (evenement) => {
+      evenement.preventDefault();
+      if (enCours) return;
+      // Une case masquée (le rappel, une fois envoyé) ne compte pas.
+      const casesListes = [...formulaire.querySelectorAll<HTMLInputElement>('[data-liste]')].filter(
+        (caseListe) => !caseListe.closest('[hidden]'),
+      );
+      const listes = casesListes
+        .filter((caseListe) => caseListe.checked)
+        .map((caseListe) => caseListe.dataset['liste'] as ListeInscription);
+      const saisie = {
+        email: champEmail?.value ?? '',
+        listes,
+        consentement: caseConsentement?.checked ?? false,
+        piege: piege?.value ?? '',
+      };
+      const fautes = validerSaisie(saisie);
+      signaler(fautes);
+      if (fautes[0]) {
+        const cibles: Record<ChampEnFaute, HTMLElement | null> = {
+          email: champEmail,
+          listes: casesListes[0] ?? null,
+          consentement: caseConsentement,
+        };
+        cibles[fautes[0]]?.focus();
+        return;
+      }
+      enCours = true;
+      if (bouton) {
+        bouton.disabled = true;
+        bouton.textContent = bouton.dataset['envoi'] ?? '';
+      }
+      void envoyerInscription(saisie).then((resultat) => {
+        enCours = false;
+        if (bouton) {
+          bouton.disabled = false;
+          bouton.textContent = bouton.dataset['bouton'] ?? '';
+        }
+        if (resultat === 'envoyee') {
+          formulaire.hidden = true;
+          confirmation.hidden = false;
+          confirmation.focus();
+          return;
+        }
+        signaler([resultat]);
+        if (resultat === 'adresse-refusee') champEmail?.focus();
+      });
+    });
   }
 </script>

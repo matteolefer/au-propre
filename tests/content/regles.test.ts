@@ -30,13 +30,7 @@ describe('page des règles', () => {
       ...IDS.flatMap((id) => [LIBELLES_REGLES[id] ?? '', ...Object.values(EXPLICATIONS[id])]),
       ...GROUPES_REGLES.flatMap((groupe) => [groupe.titre, groupe.intro]),
       ...pointsChecklist({ sansDiscipline: false, pagesAnnexesEnImage: [] }).map((point) => point.texte),
-      ...[INSCRIPTION.avantRappel, INSCRIPTION.apresRappel].flatMap((textes) => [
-        textes.titre,
-        textes.texte,
-        textes.option ?? '',
-        textes.bouton,
-        textes.note('Brevo'),
-      ]),
+      ...[INSCRIPTION.avantRappel, INSCRIPTION.apresRappel].flatMap((textes) => [textes.titre, textes.texte]),
       INSCRIPTION.independance,
     ];
     expect(textes.flatMap(erreursTypographiques)).toEqual([]);

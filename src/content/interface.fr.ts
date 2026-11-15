@@ -10,6 +10,7 @@ import type { ErreurDecoupage, Section } from '../checker/split';
 import type { Gravite, Plage } from '../checker/types';
 import { nPages, plageEnTexte } from './rules.fr';
 import { rappelEnvoye, SESSION } from './session';
+import type { ListeInscription } from './site';
 
 const ESP = ' ';
 const FINE = ' ';
@@ -254,36 +255,55 @@ export const RAPPORT = {
 export interface TextesInscription {
   titre: string;
   texte: string;
-  /** Liste proposée en plus, cochée ou non dans le formulaire. */
-  option: string | null;
-  bouton: string;
-  note: (service: string) => string;
+  /** Listes proposées, dans l'ordre des cases du formulaire. */
+  listes: readonly ListeInscription[];
 }
 
 /**
  * Inscription facultative par e-mail, affichée si l'adresse du formulaire est renseignée :
- * encart juste après le rapport, version compacte sur la page des règles. Jusqu'à l'envoi
- * du rappel (SESSION.rappel), le formulaire Brevo propose deux listes à cocher : le rappel
- * avant la clôture et les nouveautés. Ensuite, seulement les nouveautés.
+ * dans le rapport (après le résumé, et à la fin) et sur la page des règles. Jusqu'à l'envoi
+ * du rappel (SESSION.rappel), le formulaire propose deux listes à cocher : le rappel avant
+ * la clôture et les nouveautés. Ensuite, seulement les nouveautés.
  */
 export const INSCRIPTION = {
   avantRappel: {
     titre: 'Recevez un rappel avant la clôture',
     texte: `Le dépôt dans Cyclades ferme le ${SESSION.cloture.date} à ${SESSION.cloture.heure}. Nous vous envoyons un e-mail de rappel avant cette date.`,
-    option: `En option${ESP}: les nouveautés d’Au propre, dont un guide pour préparer l’oral, envoyé en janvier.`,
-    bouton: 'M’inscrire au rappel',
-    note: (service: string) =>
-      `Le formulaire, hébergé par ${service}, vous laisse cocher le rappel, les nouveautés ou les deux, puis vous demande de confirmer votre adresse. Désinscription en un clic dans chaque e-mail.`,
+    listes: ['rappel', 'nouveautes'],
   },
   apresRappel: {
     titre: 'Recevez les nouveautés d’Au propre',
     texte: 'Dont un guide pour préparer l’oral, envoyé en janvier.',
-    option: null,
-    bouton: 'M’inscrire',
-    note: (service: string) =>
-      `Le formulaire, hébergé par ${service}, vous demande de confirmer votre adresse. Désinscription en un clic dans chaque e-mail.`,
+    listes: ['nouveautes'],
   },
-  nouvelOnglet: '(nouvel onglet)',
+  formulaire: {
+    email: 'Votre adresse e-mail',
+    listes: 'Ce que vous souhaitez recevoir',
+    libellesListes: {
+      rappel: `Un rappel avant la clôture du ${SESSION.cloture.dateCourte}`,
+      nouveautes: 'Les nouveautés d’Au propre, dont un guide pour préparer l’oral, envoyé en janvier',
+    },
+    consentement:
+      'J’accepte de recevoir les e-mails d’Au propre correspondant aux listes cochées. Je peux me désinscrire à tout moment en un clic.',
+    bouton: 'M’inscrire',
+    envoi: 'Envoi en cours…',
+    information: (service: string) =>
+      `En cliquant sur «${ESP}M’inscrire${ESP}», votre adresse et vos choix sont envoyés à ${service}, qui gère nos e-mails. Rien de votre dossier n’est envoyé.`,
+    erreurs: {
+      email: 'Saisissez une adresse e-mail complète, avec un @ suivi du nom de domaine.',
+      listes: 'Cochez au moins une case.',
+      consentement: 'Cochez cette case pour vous inscrire.',
+    },
+    adresseRefusee: 'Cette adresse e-mail ne semble pas valide. Vérifiez-la et réessayez.',
+    echec: 'L’inscription n’a pas pu être enregistrée. Réessayez dans quelques instants.',
+    confirmation: `Merci${FINE}! Un e-mail de confirmation vient de vous être envoyé${ESP}: cliquez sur le lien qu’il contient pour valider votre inscription.`,
+  },
+  /** Bandeau proposé une fois par visite, après le premier rapport. */
+  panneau: {
+    question: `Voulez-vous un rappel avant la clôture du ${SESSION.cloture.dateCourte}${FINE}?`,
+    oui: 'Oui, me le rappeler',
+    non: 'Non merci',
+  },
   independance: 'Votre e-mail n’est jamais lié à votre dossier.',
   confidentialite: 'Politique de confidentialité',
 } as const;

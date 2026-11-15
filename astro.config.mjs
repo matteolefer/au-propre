@@ -1,7 +1,11 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import { SITE } from './src/content/site.ts';
+import { origineInscription, SITE } from './src/content/site.ts';
+
+// Formulaire d'inscription par e-mail : seul autre site qui reçoit une saisie, au clic sur « M’inscrire ».
+const inscription = origineInscription();
+const versInscription = inscription ? ` ${inscription}` : '';
 
 export default defineConfig({
   // Adresse du site : URL canoniques, sitemap, image de partage.
@@ -17,12 +21,13 @@ export default defineConfig({
         "default-src 'self'",
         // Aperçus des pages du PDF : adresses blob: créées dans le navigateur.
         "img-src 'self' data: blob:",
-        // Seule requête vers un autre site : les statistiques, absentes du vérificateur.
-        "connect-src 'self' https://cloudflareinsights.com",
+        // Requêtes vers d'autres sites : les statistiques (absentes du vérificateur) et,
+        // au clic sur « M’inscrire », l'envoi du formulaire d'inscription.
+        `connect-src 'self' https://cloudflareinsights.com${versInscription}`,
         "worker-src 'self'",
         "object-src 'none'",
         "base-uri 'self'",
-        "form-action 'self'",
+        `form-action 'self'${versInscription}`,
       ],
       scriptDirective: {
         // Le fichier exact de la balise de statistiques (doc de Web Analytics) : une balise

@@ -177,8 +177,13 @@ ul.p-prose {
   margin-top: var(--spacing-32);
 }
 
+.p-rappel__titre {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
 .p-rappel .p-aide {
-  margin-top: var(--spacing-12);
+  margin-top: var(--spacing-4);
 }
 
 /* --- Règles -------------------------------------------------------------------- */

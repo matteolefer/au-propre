@@ -1,10 +1,10 @@
 # Avancement — Au propre
 
-Mis à jour le 11 novembre 2026. Objectif : V1 en ligne sous 48 heures (prévue vers le 10 novembre 2026), dépôt des dossiers au plus tard le 3 décembre 2026 à 23 h 59.
+Mis à jour le 15 novembre 2026. Objectif : V1 en ligne sous 48 heures (prévue vers le 10 novembre 2026), dépôt des dossiers au plus tard le 3 décembre 2026 à 23 h 59.
 
-**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre).
+**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page (15 novembre).
 
-**Tests** : 561 tests Vitest, 285 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 12 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
+**Tests** : 571 tests Vitest, 306 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
 
 ## Étape 1 : terminée
 
@@ -689,6 +689,56 @@ Une page par concours visé, pour le référencement (demandé le 11 novembre 20
 
 **Tests** : `tests/content/pages-concours.test.ts` (5 adresses, chaque concours du vérificateur couvert une fois, chaque point sourcé par une source de `SOURCES`, R18, sources du CPE, pas de date ni de S3 pour le CPE, typographie, mots interdits) ; `tests/e2e/pages.spec.ts` (h1, règles sourcées, lien vers le vérificateur, section de `/regles/`, pied de page) ; pages ajoutées aux tests d'échelle et de réseau.
 
+## Inscription par e-mail plus visible, formulaire natif : terminée
+
+Presque personne ne voyait l'encart, placé tout en bas du rapport (demandé le 15 novembre 2026, plan validé). L'inscription reste facultative : le rapport complet s'affiche sans e-mail. SPEC §4.5 et CLAUDE.md (« Hors périmètre V1 ») mis à jour : le lien vers le formulaire hébergé par Brevo est remplacé par un formulaire natif.
+
+**Ce qui change pour le candidat**
+
+- **Encart mis en évidence juste après le résumé** du rapport, avant le détail des contrôles (filet gauche bleu encre). L'encart de la fin du rapport reste.
+- **Bandeau de rappel** avec le premier rapport de la visite : « Voulez-vous un rappel avant la clôture du 3 décembre ? ».
+  - Fixé en bas de l'écran, non modal : il ne prend pas le focus et une marge égale à sa hauteur est réservée en bas de la page.
+  - Deux boutons de même style. « Oui, me le rappeler » ferme le bandeau, coche le rappel dans l'encart du haut, y fait défiler la page et place le focus dans le champ e-mail. « Non merci » ou Échap le ferme.
+  - Une fois par visite : état React dans `Verificateur.tsx`, marqué dès le premier rapport. Il ne revient ni après « Modifier le découpage », ni après « Vérifier un autre fichier », mais revient après un rechargement. Rien n'est stocké dans le navigateur.
+  - Pas de bandeau si l'inscription est inactive, après l'envoi du rappel, ou si la personne s'est déjà inscrite pendant la visite. Non imprimé.
+- **Formulaire natif** (rapport et page des règles) :
+  - adresse e-mail, une case par liste (rappel en premier), consentement non coché, bouton « M’inscrire » ; aucune case cochée d'avance, sauf le rappel après « Oui, me le rappeler » ;
+  - messages sous chaque champ et focus sur le premier champ à corriger ; aucune requête tant que la saisie est incomplète ;
+  - confirmation sur place, dans les deux encarts du rapport ; message clair si Brevo refuse l'adresse ou ne répond pas.
+- **Page des règles** : la version compacte devient le même formulaire, en HTML statique, avec le script du site (sans React).
+
+**Envoi** (`src/components/inscription/envoi.ts`, module sans React partagé par les deux pages)
+
+- Protocole repris du script du code d'intégration Brevo : POST en `FormData` sur l'adresse du formulaire suivie de `?isAjax=1`, réponse JSON `{ success, errors }`. Brevo autorise l'origine `https://au-propre.fr` (CORS, vérifié par une pré-requête OPTIONS le 15 novembre).
+- Champs envoyés, aux noms du code d'intégration : `EMAIL`, `lists_27[]` (rappel `4`, nouveautés `5`), `OPT_IN=1`, `email_address_check` (champ piège, vide), `locale=fr`. Configuration dans `SITE.inscription` (`site.ts`).
+- `credentials: 'omit'` (aucun cookie Brevo) et `referrerPolicy: 'no-referrer'`. Aucun script, style ni police de Brevo.
+- Politique de sécurité (`astro.config.mjs`) : l'origine du formulaire, tirée de `SITE.inscription.formulaireUrl` (`origineInscription()`), s'ajoute à `connect-src` et à `form-action`, seulement si l'inscription est active.
+
+**Fichiers**
+
+- Nouveaux : `src/components/inscription/envoi.ts`, `src/components/verificateur/FormulaireInscription.tsx`, `src/components/verificateur/PanneauRappel.tsx`, `tests/e2e/inscription.spec.ts`.
+- Modifiés : `Inscription.tsx` (variante haut ou bas), `Rapport.tsx`, `Verificateur.tsx`, `InscriptionCompacte.astro`, `interface.fr.ts` (`INSCRIPTION.formulaire`, `INSCRIPTION.panneau`), `session.ts` (`cloture.dateCourte`), `site.ts`, `confidentialite.astro`, styles.
+- Styles : les champs (`.v-champ`, `.v-libelle`, `.v-erreur-champ`, `.v-case`) passent de `verificateur.css` à `base.css`, avec le formulaire, car la page des règles les utilise aussi. Règle `[hidden] { display: none !important }` dans `base.css`.
+- **Politique de confidentialité** (mise à jour le 15 novembre) : ce qui est envoyé, rien avant le clic, envoi direct sans cookie, adresse IP reçue par Brevo, Brevo sous-traitant, son usage pour la sécurité de sa plateforme (d'après sa déclaration dans le code d'intégration), rien du dossier ni de l'adresse de la page.
+
+**Tests**
+
+- Vitest (`tests/content/inscription.test.ts`, réécrit) : noms et valeurs des champs identiques au code d'intégration, rien de coché, ni iframe ni script, champ piège, après l'envoi du rappel, confirmation, typographie de tous les textes, bandeau non modal, validation, champs envoyés, requête (`?isAjax=1`, POST, sans cookie ni référent) et réponses de Brevo avec un faux `fetch`.
+- Playwright (`tests/e2e/inscription.spec.ts`, 11 tests, Brevo simulé) :
+  - bandeau : non modal, « Non merci », Échap, non imprimé ;
+  - une fois par visite, de retour après un rechargement, `localStorage`, `sessionStorage` et cookies vides ;
+  - « Oui, me le rappeler » : focus et case rappel ;
+  - place des deux encarts ;
+  - aucune requête vers un autre site avant « M’inscrire », puis une seule requête POST aux champs attendus, sans `Referer` ni `Cookie` ;
+  - saisie incomplète, refus et panne de Brevo ;
+  - après l'envoi du rappel ;
+  - page des règles, avant et après l'envoi du rappel.
+- Tests adaptés : politique de sécurité (`securite.spec.ts`), scripts du site admis sur les pages de contenu (`reseau.spec.ts`), cases de la checklist ciblées dans `parcours.spec.ts`, `reseau.spec.ts` et `securite.spec.ts` (le formulaire ajoute des cases au rapport), section de la politique de confidentialité (`pages.spec.ts`).
+- Production : nouveau test de la pré-requête CORS vers Brevo (aucune inscription envoyée), au vert.
+- `npm run verifier:livraison` a refusé l'adresse d'exemple du message d'erreur (`prenom.nom@exemple.fr`), que Cloudflare aurait masquée dans le HTML de la page des règles : message reformulé sans adresse.
+
+**Captures relues** (1280 et 390 px) : titre de la version compacte en gras ; boutons du bandeau côte à côte sur mobile quand ils tiennent sur une ligne.
+
 ## Décisions prises
 
 | Date | Décision | Raison |
@@ -769,6 +819,10 @@ Une page par concours visé, pour le référencement (demandé le 11 novembre 20
 | 11/11/2026 | Pages du CAPLP et du CAPET : erreurs tirées des rapports de jury du CAPES interne, signalées comme telles (validé) | Aucun rapport de jury de ces concours n'a été lu en entier ; les règles de forme sont communes (S2) |
 | 11/11/2026 | Page du CPE sans date de dépôt : « Avant la date limite indiquée dans votre espace Cyclades » | Le calendrier S3 ne couvre pas le CPE ; aucune page officielle du CPE n'a pu être lue (403) |
 | 11/11/2026 | Une seule route `[concours].astro` ; l'année reste écrite en clair dans `site.ts` | `site.ts` est lu par Playwright, qui ne charge pas les imports sans extension ; un test Vitest compare les titres à `SESSION.annee` |
+| 15/11/2026 | Formulaire natif aussi sur la page des règles (validé) | Un seul mécanisme sur tout le site, une seule description dans la politique de confidentialité |
+| 15/11/2026 | Bandeau de rappel fixé en bas, non modal (validé), plutôt qu'une fenêtre modale | Il n'interrompt pas la lecture du rapport et ne prend pas le focus |
+| 15/11/2026 | Envoi au point `?isAjax=1` de Brevo, avec `fetch`, sans cookie ni référent | Seul moyen d'afficher la confirmation sur place sans script ni iframe de Brevo ; protocole non documenté, repris de son script, surveillé par le test de production |
+| 15/11/2026 | Aucune case cochée d'avance, sauf le rappel juste après « Oui, me le rappeler » ; consentement jamais coché | Consentement explicite ; le clic sur « Oui » exprime déjà le choix du rappel |
 
 **Couleurs ajustées** (30/10). *En partie remplacé le 31/10 : le bleu de DESIGN.md (`#0075de`, `#005fb8`, `#e6f3fe`) a laissé la place au bleu encre `#1E4A9A` et à sa teinte `#E8EEF8`, et le fond `#f6f5f4` au papier `#FBFAF7` (voir « Identité visuelle » et « Un site plus chaleureux »). Le texte secondaire `#615d59` et les couleurs d'état restent en vigueur.*
 
@@ -799,6 +853,7 @@ Une page par concours visé, pour le référencement (demandé le 11 novembre 20
 
 **Non bloquant**
 
+- Brevo, envoi depuis la page : le point `?isAjax=1` et sa réponse JSON ne sont pas documentés par Brevo (repris du script de son code d'intégration). Si Brevo les change, l'encart affiche « L’inscription n’a pas pu être enregistrée » : le test de production de la pré-requête CORS alerte sur une partie de ce risque, la vraie inscription de `docs/LANCEMENT.md` sur le reste.
 - Brevo : lieu d'hébergement des données non vérifié (sa politique est une page en JavaScript, illisible par l'outil) ; la page ne dit que « société française ». Le mentionner seulement avec une source.
 - S10 : la page refuse la lecture automatique (403). Les sources du CPE reposent sur la décision validée et sur le rapport S11, relu.
 - La date de clôture est encore écrite en dur ailleurs que dans `session.ts` : accueil, vérificateur, checklist (la page des règles la tire désormais de `session.ts`). L'année 2027 est aussi écrite dans les titres de `site.ts`. À rattacher avant la session 2028.
@@ -834,4 +889,5 @@ Une page par concours visé, pour le référencement (demandé le 11 novembre 20
 2. Domaine personnalisé, `www`, règles de redirection (http vers https, www vers le domaine), variable `PRODUCTION_ACTIVE`, puis `npm run test:prod`.
 3. Vérifications à la main : Safari, Lighthouse, Search Console (dont la demande d'indexation des 5 pages par concours), e-mails, statistiques côté serveur.
 4. Trancher le point « CPE et calendrier S3 » (Points en suspens).
-5. Après le lancement : campagne de rappel du 1er décembre à 18 h et retrait de la liste « Rappel » du formulaire Brevo, guide de l'oral en janvier, formulaire natif, renouvellement du jeton avant le 30 juin 2027.
+5. Après le lancement : campagne de rappel du 1er décembre à 18 h (le site cesse seul de proposer le rappel), guide de l'oral en janvier, renouvellement du jeton avant le 30 juin 2027.
+6. Après le déploiement de l'inscription native : une vraie inscription avec l'adresse de l'éditeur (`docs/LANCEMENT.md`, « E-mails »), puis `npm run test:prod`.

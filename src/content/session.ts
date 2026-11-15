@@ -14,6 +14,8 @@ export const SESSION = {
     /** Heure de Paris. */
     iso: '2026-12-03T23:59:00+01:00',
     date: `jeudi 3${ESP}décembre 2026`,
+    /** Dans une phrase courte : « avant la clôture du 3 décembre ». */
+    dateCourte: `3${ESP}décembre`,
     heure: `23${ESP}h${ESP}59`,
   },
   source: SOURCES.S3,

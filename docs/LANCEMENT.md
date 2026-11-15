@@ -99,7 +99,7 @@ Le SEO des mentions légales et de la 404 est bas exprès : ces pages sont en `n
 
 **E-mails** (avec une adresse académique, `@ac-….fr`)
 
-- [ ] Inscription par l’encart sous le rapport : e-mail de confirmation de Brevo reçu dans la boîte de réception, pas dans les indésirables.
+- [ ] Inscription par le formulaire de l’encart, dans le rapport en ligne (vraie adresse, les deux listes cochées) : confirmation affichée sur place, e-mail de confirmation de Brevo reçu dans la boîte de réception, pas dans les indésirables ; après le clic sur son lien, le contact figure dans les deux listes de Brevo. C’est la seule vérification d’un vrai envoi : les tests simulent Brevo.
 - [ ] En-têtes du message (« Afficher l’original ») : SPF, DKIM (`d=au-propre.fr`) et DMARC à « pass ».
 - [ ] Aucun nom de personne dans `From`, `Sender`, `Reply-To` ni `Return-Path`.
 - [ ] Réponse envoyée depuis Gmail par le SMTP de Brevo vers l’adresse académique : reçue, mêmes contrôles d’en-têtes.
@@ -115,10 +115,10 @@ Le SEO des mentions légales et de la 404 est bas exprès : ces pages sont en `n
 ## 4. Après le lancement
 
 - [ ] Programmer dans Brevo la campagne de rappel du 1er décembre 2026 à 18 h (liste « Rappel 3 décembre »).
-  - À cette heure-là, `SESSION.rappel` (`src/content/session.ts`), l’encart ne propose plus le rappel, seulement les nouveautés, avec le bouton « M’inscrire ». Le changement est automatique, sans déploiement : sous le rapport, le texte suit l’heure de l’ordinateur ; sur la page des règles, un petit script choisit la variante.
-  - [ ] Le même jour, retirer la liste « Rappel 3 décembre » du formulaire Brevo, pour qu’il ne propose plus que « Nouveautés Au propre ».
+  - À cette heure-là, `SESSION.rappel` (`src/content/session.ts`), le site ne propose plus le rappel (ni bandeau, ni case), seulement les nouveautés. Le changement est automatique, sans déploiement : dans le rapport, le formulaire suit l’heure de l’ordinateur ; sur la page des règles, le script choisit la variante.
+  - Retirer la liste « Rappel 3 décembre » du formulaire Brevo n’est plus nécessaire : le site n’ouvre plus ce formulaire, il envoie lui-même les listes cochées.
 - [ ] Guide de l’oral, envoyé en janvier (liste « Nouveautés Au propre »), comme l’annoncent l’encart et la politique de confidentialité.
-- [ ] Formulaire natif dans la page, après le lancement, à la place du lien vers le formulaire hébergé par Brevo. À prévoir : `form-action` dans la politique de sécurité (`astro.config.mjs`), politique de confidentialité, tests réseau.
+- [x] Formulaire natif dans la page, à la place du lien vers le formulaire hébergé par Brevo (15 novembre 2026) : politique de sécurité (`connect-src` et `form-action`), politique de confidentialité, tests réseau.
 - [ ] Renouveler le jeton d’API Cloudflare avant le 30 juin 2027, date de son expiration, puis remplacer le secret GitHub `CLOUDFLARE_API_TOKEN`. Sans cela, le déploiement échoue.
 
 ## 5. Journal

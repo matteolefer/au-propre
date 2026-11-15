@@ -56,12 +56,24 @@ export const SITE = {
   },
   inscription: {
     /**
-     * Adresse du formulaire Brevo, ouverte telle quelle dans un nouvel onglet.
-     * Vide : l'encart d'inscription et la section correspondante de la
-     * politique de confidentialité ne s'affichent pas.
+     * Adresse d'envoi du formulaire Brevo (attribut action du code d'intégration).
+     * Le formulaire est dans nos pages ; la saisie ne part qu'au clic sur
+     * « M’inscrire ». Vide : l'encart d'inscription et la section correspondante
+     * de la politique de confidentialité ne s'affichent pas.
      */
     formulaireUrl:
       'https://c2547e2f.sibforms.com/serve/MUIFAG7uOMqnIlNWeWHh5-mtsRkyGbkQHjYNcosuFD7D_VUu_-KWHS5OCBbyVjVJvHoc9LD4uX-JEWbClW39zMN0RnRsUnzQ_qOliJz5eGNZR9HJGMRRYAOStVaiJLUwT7rFQXzVcMtwQdR_xaHPNygcxM_B3fwYvGrqe4PyACNa7t7WhYxQsDYBvo3n_7ZPuWQfTzB7_1NfkTDx8g==',
+    /** Noms des champs, repris tels quels du code d'intégration Brevo. */
+    champs: {
+      email: 'EMAIL',
+      listes: 'lists_27[]',
+      consentement: 'OPT_IN',
+      /** Champ piège contre les robots : toujours envoyé vide. */
+      piege: 'email_address_check',
+      langue: 'locale',
+    },
+    /** Identifiants des listes Brevo (valeurs des cases « lists_27[] »). */
+    listes: { rappel: '4', nouveautes: '5' },
     service: 'Brevo',
     politiqueUrl: 'https://www.brevo.com/fr/legal/privacypolicy/',
     /**
@@ -192,6 +204,14 @@ export function estIndexee(page: PageDuSite): boolean {
 /** Vrai si l'adresse du formulaire d'inscription est renseignée (en https). */
 export function inscriptionActive(url: string = SITE.inscription.formulaireUrl): boolean {
   return /^https:\/\/\S+$/.test(url);
+}
+
+/** Liste proposée par le formulaire d'inscription. */
+export type ListeInscription = keyof typeof SITE.inscription.listes;
+
+/** Origine du service d'inscription, seul autre site permis par la politique de sécurité ; null si inactive. */
+export function origineInscription(url: string = SITE.inscription.formulaireUrl): string | null {
+  return inscriptionActive(url) ? new URL(url).origin : null;
 }
 
 /** Vrai si le jeton de la balise de statistiques est renseigné. */

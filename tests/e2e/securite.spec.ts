@@ -4,7 +4,7 @@
  * pendant le parcours complet du vérificateur, ni à l'impression.
  */
 import { expect, test } from '@playwright/test';
-import { PAGES_DU_SITE, SITE } from '../../src/content/site.ts';
+import { origineInscription, PAGES_DU_SITE, SITE } from '../../src/content/site.ts';
 import { allerAuRapport, cheminFixture, releverViolations } from './outils.ts';
 
 test('chaque page : politique de sécurité en balise meta, aucune violation', async ({ page }) => {
@@ -14,7 +14,10 @@ test('chaque page : politique de sécurité en balise meta, aucune violation', a
     await page.waitForLoadState('networkidle');
     const politique = await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content');
     expect(politique, chemin).toContain("default-src 'self'");
-    expect(politique, chemin).toContain("connect-src 'self' https://cloudflareinsights.com");
+    // Autres sites : les statistiques et, au clic sur « M’inscrire », le formulaire d'inscription.
+    const inscription = origineInscription();
+    expect(politique, chemin).toContain(`connect-src 'self' https://cloudflareinsights.com${inscription ? ` ${inscription}` : ''};`);
+    expect(politique, chemin).toContain(`form-action 'self'${inscription ? ` ${inscription}` : ''}`);
     // Seul le fichier exact de la balise est permis, pas tout le domaine de Cloudflare.
     expect(politique, chemin).toMatch(/script-src [^;]*https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js[ ;]/);
     expect(politique, chemin).toContain("object-src 'none'");
@@ -41,7 +44,7 @@ test('vérificateur : parcours complet, aperçus et impression sans violation', 
   await expect(apercu).toHaveAttribute('src', /^blob:/);
   await expect(apercu).toBeVisible();
   expect(await apercu.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await page.getByRole('checkbox').first().check();
+  await page.locator('.v-checklist').getByRole('checkbox').first().check();
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('heading', { name: 'Sources citées' })).toBeVisible();
   expect(await violations()).toEqual([]);

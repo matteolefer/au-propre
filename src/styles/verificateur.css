@@ -168,18 +168,6 @@
   max-width: 46rem;
 }
 
-.v-champ {
-  display: grid;
-  gap: var(--spacing-4);
-  min-width: 0;
-}
-
-.v-libelle {
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--echelle-petit);
-  line-height: var(--leading-body-sm);
-}
-
 .v-select {
   width: 100%;
   max-width: 34rem;
@@ -211,14 +199,6 @@
 
 .v-select:focus-visible {
   border-radius: var(--radius-buttons);
-}
-
-.v-erreur-champ {
-  margin: 0;
-  color: var(--color-erreur);
-  font-size: var(--echelle-petit);
-  line-height: var(--leading-body-sm);
-  font-weight: var(--font-weight-medium);
 }
 
 /* --- Zone de dépôt ---------------------------------------------------------- */
@@ -788,15 +768,6 @@ h2.v-message__titre {
   border-top: 1px solid var(--color-border);
 }
 
-.v-case {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 2px 0 0;
-  accent-color: var(--color-accent);
-  cursor: pointer;
-}
-
 .v-checklist__texte {
   min-width: 0;
 }
@@ -855,15 +826,54 @@ h2.v-message__titre {
     flex: 1 1 100%;
   }
 
+  /* Côte à côte s'ils tiennent sur une ligne : le bandeau reste bas. */
+  .v-panneau-rappel .v-bouton {
+    flex: 1 1 auto;
+  }
+
   .v-depot {
     padding: var(--spacing-20) var(--spacing-16);
   }
 }
 
-/* --- Inscription facultative, sous le rapport --------------------------------- */
+/* --- Inscription facultative : après le résumé, et à la fin du rapport -------- */
 
-.v-inscription {
+/* Mise en évidence par un filet bleu encre, sans nouvelle couleur ni ombre. */
+.v-inscription--haut {
+  margin-top: var(--spacing-36);
+  border-left: 4px solid var(--color-accent);
+}
+
+.v-inscription--bas {
   margin-top: var(--ecart-sections);
+}
+
+/* Bandeau de rappel : fixé en bas, non modal ; PanneauRappel.tsx réserve sa hauteur en bas de la page. */
+.v-panneau-rappel {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  padding: var(--spacing-16);
+  border-top: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+.v-panneau-rappel__contenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-12) var(--spacing-24);
+  max-width: var(--mesure-texte);
+  margin: 0 auto;
+}
+
+.v-panneau-rappel__question {
+  max-width: var(--measure);
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
 }
 
 .v-inscription__independance {

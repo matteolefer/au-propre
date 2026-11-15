@@ -1,11 +1,18 @@
-/** Étape 3 : le rapport, imprimable. Résumé, groupes de contrôles, checklist, inscription facultative. */
+/**
+ * Étape 3 : le rapport, imprimable. Résumé, inscription facultative mise en évidence
+ * (et le bandeau de rappel, la première fois), groupes de contrôles, checklist, puis
+ * l'inscription de nouveau.
+ */
+import { useState } from 'react';
 import { ORDRE_GROUPES, type Rapport as RapportType } from '../../checker/report';
 import type { Source } from '../../checker/types';
 import type { PointChecklist } from '../../content/checklist.fr';
 import { dateEtHeure, PARAMETRES, poidsFichier, RAPPORT } from '../../content/interface.fr';
-import { inscriptionActive, SITE } from '../../content/site';
+import { rappelEnvoye } from '../../content/session';
+import { inscriptionActive } from '../../content/site';
 import { Checklist } from './Checklist';
 import { Inscription } from './Inscription';
+import { PanneauRappel } from './PanneauRappel';
 import { CompteursRapport, GroupeRapport } from './PartiesRapport';
 
 interface Proprietes {
@@ -23,6 +30,12 @@ interface Proprietes {
   titreRef: React.Ref<HTMLHeadingElement>;
   onModifier: () => void;
   onAutreFichier: () => void;
+  /** Partagé par les deux encarts, et conservé d'un rapport à l'autre pendant la visite. */
+  inscriptionEnvoyee: boolean;
+  onInscriptionEnvoyee: () => void;
+  /** Vrai seulement pour le premier rapport de la visite, jusqu'à ce que le bandeau soit fermé. */
+  panneauOuvert: boolean;
+  onFermerPanneau: () => void;
 }
 
 /** Sources distinctes du rapport et de la checklist, dans l'ordre de première citation. */
@@ -36,6 +49,17 @@ function sourcesCitees(rapport: RapportType, checklist: readonly PointChecklist[
 export function Rapport(props: Proprietes) {
   const { rapport, titreRef } = props;
   const erreurs = rapport.resume.aCorriger;
+  // Incrémenté par « Oui, me le rappeler » : l'encart du haut coche le rappel et prend le focus.
+  const [demandeRappel, setDemandeRappel] = useState(0);
+  const inscription = inscriptionActive();
+  const encart = (variante: 'haut' | 'bas') => (
+    <Inscription
+      variante={variante}
+      envoyee={props.inscriptionEnvoyee}
+      onEnvoyee={props.onInscriptionEnvoyee}
+      demandeRappel={variante === 'haut' ? demandeRappel : undefined}
+    />
+  );
   return (
     <section className="v-etape v-rapport" aria-labelledby="titre-etape">
       <header className="v-rapport__entete">
@@ -88,6 +112,18 @@ export function Rapport(props: Proprietes) {
         </div>
       </section>
 
+      {inscription && props.panneauOuvert && !props.inscriptionEnvoyee && !rappelEnvoye() && (
+        <PanneauRappel
+          onOui={() => {
+            props.onFermerPanneau();
+            setDemandeRappel((n) => n + 1);
+          }}
+          onNon={props.onFermerPanneau}
+        />
+      )}
+
+      {inscription && encart('haut')}
+
       {ORDRE_GROUPES.map((cle) =>
         cle === 'informations' && rapport.groupes[cle].length === 0 ? null : (
           <GroupeRapport cle={cle} resultats={rapport.groupes[cle]} miniatures={props.miniatures} key={cle} />
@@ -96,7 +132,7 @@ export function Rapport(props: Proprietes) {
 
       <Checklist points={props.checklist} />
 
-      {inscriptionActive() && <Inscription url={SITE.inscription.formulaireUrl} />}
+      {inscription && encart('bas')}
 
       <section className="v-sources-citees v-imprime-seulement" aria-labelledby="titre-sources">
         <h3 className="v-groupe__titre" id="titre-sources">

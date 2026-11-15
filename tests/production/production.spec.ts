@@ -10,7 +10,7 @@
  *     npm run test:prod
  */
 import { expect, test, type APIRequestContext, type APIResponse, type Request } from '@playwright/test';
-import { estIndexee, PAGES_DU_SITE, SITE, statistiquesActives, texteRobots } from '../../src/content/site.ts';
+import { estIndexee, inscriptionActive, PAGES_DU_SITE, SITE, statistiquesActives, texteRobots } from '../../src/content/site.ts';
 import { allerAuRapport, cheminFixture, controlesDuRapport, releverViolations } from '../e2e/outils.ts';
 
 const PAGES = Object.values(PAGES_DU_SITE);
@@ -203,6 +203,20 @@ test('la vraie balise de statistiques respecte la politique de sécurité, sans 
   await page.waitForLoadState('networkidle');
   expect(await violations()).toEqual([]);
   expect(await context.cookies()).toEqual([]);
+});
+
+test('inscription : Brevo accepte toujours l’envoi depuis le site (CORS), sans qu’aucune inscription parte', async ({
+  request,
+}) => {
+  test.skip(!inscriptionActive(), 'Adresse du formulaire non renseignée');
+  // Pré-requête seulement : sans elle, la page ne pourrait plus lire la réponse ni afficher la confirmation.
+  const reponse = await request.fetch(`${SITE.inscription.formulaireUrl}?isAjax=1`, {
+    method: 'OPTIONS',
+    headers: { Origin: SITE.url, 'Access-Control-Request-Method': 'POST' },
+    failOnStatusCode: false,
+  });
+  expect(reponse.status()).toBeLessThan(300);
+  expect(['*', SITE.url]).toContain(reponse.headers()['access-control-allow-origin']);
 });
 
 test('analyse en ligne : le PDF est lu dans le navigateur et rien n’est envoyé', async ({ page, baseURL }) => {

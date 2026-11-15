@@ -63,9 +63,10 @@ test('chaque contrôle signalé dit ce qui a été mesuré, comment corriger, et
   await expect(source).toHaveAttribute('target', '_blank');
   // La checklist manuelle et son point sur les annexes en image.
   await expect(page.getByRole('heading', { name: 'À vérifier vous-même' })).toBeVisible();
-  await expect(page.getByRole('checkbox')).toHaveCount(10);
+  const checklist = page.locator('.v-checklist');
+  await expect(checklist.getByRole('checkbox')).toHaveCount(10);
   await expect(page.getByText(/l’outil ne lit pas le texte des images/)).toBeVisible();
-  await page.getByRole('checkbox').first().check();
+  await checklist.getByRole('checkbox').first().check();
   await expect(page.getByText('1 point coché sur 10')).toBeVisible();
 });
 
@@ -157,7 +158,7 @@ test('CPE interne : pas de discipline à choisir', async ({ page }) => {
   await confirmerDecoupage(page);
   await expect(page.locator('.v-meta')).toContainText('CPE interne');
   // La checklist n'a pas de point sur la discipline.
-  await expect(page.getByRole('checkbox')).toHaveCount(9);
+  await expect(page.locator('.v-checklist').getByRole('checkbox')).toHaveCount(9);
   // La présentation cite les sources propres au concours de CPE.
   await expect(page.locator('[data-regle="R05"]')).toContainText('Rapport de jury CPE interne 2026');
 });

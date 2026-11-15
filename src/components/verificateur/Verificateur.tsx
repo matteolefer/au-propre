@@ -68,6 +68,11 @@ export function Verificateur() {
   // l'hydratation, pour qu'aucun choix fait avant ne soit perdu.
   const [pret, setPret] = useState(false);
   useEffect(() => setPret(true), []);
+  // Inscription par e-mail, valable pour tous les rapports de la visite. Rien n'est
+  // stocké dans le navigateur : après un rechargement, tout repart de zéro.
+  const [inscriptionEnvoyee, setInscriptionEnvoyee] = useState(false);
+  // Bandeau de rappel : proposé avec le premier rapport seulement.
+  const [panneau, setPanneau] = useState<'a-proposer' | 'ouvert' | 'ferme'>('a-proposer');
 
   const concoursChoisi = trouverConcours(concours);
   const lu = etat.etape === 'decoupage' || etat.etape === 'rapport' ? etat.lu : null;
@@ -172,6 +177,7 @@ export function Verificateur() {
     if (etat.etape !== 'decoupage' || !fichier) return;
     const { document } = etat.lu;
     const parametres = { concours: concours || null, discipline: discipline || null, nomFichier: fichier.name };
+    setPanneau((actuel) => (actuel === 'a-proposer' ? 'ouvert' : 'ferme'));
     setEtat({
       etape: 'rapport',
       lu: etat.lu,
@@ -274,6 +280,10 @@ export function Verificateur() {
           titreRef={titreRef}
           onModifier={() => setEtat({ etape: 'decoupage', lu: etat.lu, debuts: etat.debuts })}
           onAutreFichier={revenirAuxParametres}
+          inscriptionEnvoyee={inscriptionEnvoyee}
+          onInscriptionEnvoyee={() => setInscriptionEnvoyee(true)}
+          panneauOuvert={panneau === 'ouvert'}
+          onFermerPanneau={() => setPanneau('ferme')}
         />
       )}
     </div>

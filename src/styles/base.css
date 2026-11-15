@@ -40,6 +40,11 @@ a:hover {
   border-radius: var(--radius-small);
 }
 
+/* L'attribut hidden l'emporte sur le display des composants (.v-choix, formulaires). */
+[hidden] {
+  display: none !important;
+}
+
 /* --- Composants partagés par toutes les pages (préfixe historique « v- ») --- */
 
 .v-visuellement-cache {
@@ -129,4 +134,121 @@ a.v-bouton {
 
 a.v-bouton--texte {
   text-decoration: underline;
+}
+
+/* --- Champs de formulaire --------------------------------------------------- */
+
+.v-champ {
+  display: grid;
+  gap: var(--spacing-4);
+  min-width: 0;
+}
+
+.v-libelle {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--echelle-petit);
+  line-height: var(--leading-body-sm);
+}
+
+.v-erreur-champ {
+  margin: 0;
+  color: var(--color-erreur);
+  font-size: var(--echelle-petit);
+  line-height: var(--leading-body-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.v-case {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.v-saisie {
+  width: 100%;
+  max-width: 34rem;
+  min-height: 44px;
+  padding: var(--spacing-8) var(--spacing-12);
+  border: 1px solid var(--color-border-champ);
+  border-radius: var(--radius-buttons);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.v-saisie[aria-invalid='true'] {
+  border-color: var(--color-erreur);
+}
+
+.v-saisie:focus-visible {
+  border-radius: var(--radius-buttons);
+}
+
+/* Case et son libellé, cliquable en entier. */
+.v-choix {
+  display: flex;
+  gap: var(--spacing-12);
+  align-items: flex-start;
+  max-width: var(--measure);
+  cursor: pointer;
+}
+
+/* --- Inscription par e-mail (rapport et page des règles) ------------------- */
+
+.v-formulaire-inscription {
+  display: grid;
+  gap: var(--spacing-20);
+  margin-top: var(--spacing-16);
+}
+
+.v-formulaire-inscription__listes {
+  display: grid;
+  gap: var(--spacing-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.v-formulaire-inscription__listes legend {
+  margin-bottom: var(--spacing-8);
+  padding: 0;
+}
+
+.v-formulaire-inscription__consentement,
+.v-formulaire-inscription__information {
+  font-size: var(--echelle-petit);
+  line-height: var(--leading-body-sm);
+}
+
+.v-formulaire-inscription__information {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Champ piège du code Brevo : hors de l'écran, pour les robots seulement. */
+.v-formulaire-inscription__piege {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.v-formulaire-inscription__confirmation {
+  max-width: var(--measure);
+  margin: var(--spacing-16) 0 0;
+  padding: var(--spacing-12) var(--spacing-16);
+  border-radius: var(--radius-buttons);
+  background: var(--color-accent-soft);
+  font-weight: var(--font-weight-medium);
+}
+
+.v-formulaire-inscription__confirmation:focus {
+  outline: none;
+  box-shadow: none;
 }
