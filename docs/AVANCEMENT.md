@@ -920,6 +920,7 @@ Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef
 | 15/11/2026 | « Pas de spam » avec le rythme exact, et « gratuit ou payant » pour les nouveautés | Lever la crainte du spam, premier frein ; consentement éclairé sur le caractère commercial des nouveaux outils |
 | 15/11/2026 | La touche Entrée ne vaut pas choix quand il y en a deux | Le consentement aux nouveautés doit venir d'un clic sur ce choix précis |
 | 30/11/2026 | Vidéo : « Page de couverture incomplète ou non signée » remplace « Ni visa ni cachet » ; mention « session 2026 » (demandé) | Le visa n'est plus exigé (rapports espagnol et SVT 2026) ; les quatre motifs sont vérifiés dans les rapports 2026 |
+| 30/11/2026 | R16 : « avis du chef d'établissement » ajouté après le 3 décembre, en avertissement, source SVT 2026 (demandé) | Aucune nouvelle règle d'ici le dépôt ; un seul rapport le classe hors norme |
 
 **Couleurs ajustées** (30/10). *En partie remplacé le 31/10 : le bleu de DESIGN.md (`#0075de`, `#005fb8`, `#e6f3fe`) a laissé la place au bleu encre `#1E4A9A` et à sa teinte `#E8EEF8`, et le fond `#f6f5f4` au papier `#FBFAF7` (voir « Identité visuelle » et « Un site plus chaleureux »). Le texte secondaire `#615d59` et les couleurs d'état restent en vigueur.*
 
@@ -937,6 +938,7 @@ Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef
   - couleurs d'état sombres vérifiées en AA ;
   - impression toujours en clair.
 - **Pages par concours, points propres au CAPLP et au CAPET** : lire un rapport de jury récent du CAPLP interne et du CAPET interne pour ajouter des points propres à ces concours. Ce sont de nouvelles sources, à valider et à ajouter à SPEC §10 avant de s'en servir.
+- **R16 : « avis du chef d'établissement »** (décidé le 30 novembre 2026), après le 3 décembre : le jury de SVT 2026 classe ce document parmi les documents non autorisés (dossier hors norme, [rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download), p. 8). En **avertissement**, avec la source SVT 2026 ajoutée à SPEC. Pas de nouvelle règle d'ici le dépôt.
 - **Lien qui présélectionne le concours** dans le vérificateur depuis chaque page par concours (par exemple `/verifier/?concours=cpe-interne`). Touche l'îlot React (`Parametres.tsx`).
 
 ## Points en suspens
@@ -955,7 +957,6 @@ Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef
 - S10 : la page refuse la lecture automatique (403). Les sources du CPE reposent sur la décision validée et sur le rapport S11, relu.
 - La date de clôture est encore écrite en dur ailleurs que dans `session.ts` : accueil, vérificateur, checklist (la page des règles la tire désormais de `session.ts`). L'année 2027 est aussi écrite dans les titres de `site.ts`. À rattacher avant la session 2028.
 - **CPE et calendrier S3** : le calendrier S3 ne couvre pas le CPE (vérifié le 11 novembre). Pourtant, pour un candidat au CPE, la checklist du rapport cite S3 pour la date de dépôt (« jeudi 3 décembre 2026 à 23 h 59 ») et pour la couverture, et R01 cite S2 et S3, deux pages qui ne nomment pas le CPE. La page `/regles/` donne aussi la date avec S3 pour tous les concours. Des sites syndicaux annoncent la même date pour le CPE, mais aucune page officielle n'a pu être lue (403). À trancher : trouver la source officielle du CPE, ou adapter ces textes pour le CPE.
-- R16 ne cherche pas « avis du chef d'établissement », que le jury de SVT 2026 classe parmi les documents non autorisés (dossier hors norme, [rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download), p. 8). L'ajouter demande une nouvelle source dans SPEC : à valider.
 
 **Fixtures à ajouter** (voir `tests/fixtures/README.md`)
 
