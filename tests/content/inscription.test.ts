@@ -45,9 +45,10 @@ describe('encart d’inscription', () => {
   it('textes : rappel avant la clôture, date tirée de la configuration de la session', () => {
     expect(html).toContain('Recevez un rappel avant la clôture');
     expect(html).toContain(`Le dépôt dans Cyclades ferme le ${SESSION.cloture.date} à ${SESSION.cloture.heure}.`);
+    expect(html).toContain('Nous vous envoyons un e-mail de rappel le 1er\u00A0décembre.');
     expect(html).toContain('Votre e-mail n’est jamais lié à votre dossier.');
-    expect(SESSION.cloture.dateCourte).toBe('3 décembre');
-    expect(SESSION.rappel.date).toBe('1er décembre');
+    expect(SESSION.cloture.dateCourte).toBe('3\u00A0décembre');
+    expect(SESSION.rappel.date).toBe('1er\u00A0décembre');
   });
 
   it('formulaire natif envoyé à l’adresse du code d’intégration, sans iframe, script ni style de Brevo', () => {
@@ -59,26 +60,30 @@ describe('encart d’inscription', () => {
     expect(html).not.toMatch(/<iframe|<script|<link|<style|sibforms\.com\/forms/);
   });
 
-  it('un seul champ à remplir ; le rappel en champ caché, les nouveautés par une case ; plus de case d’accord', () => {
+  it('un seul champ à remplir ; ni case, ni case d’accord, ni liste choisie d’avance', () => {
     expect(champs(html)).toEqual([
       { type: 'email', name: 'EMAIL', value: '' },
-      { type: 'hidden', name: 'lists_27[]', value: SITE.inscription.listes.rappel },
-      { type: 'checkbox', name: 'lists_27[]', value: SITE.inscription.listes.nouveautes },
       { type: 'text', name: 'email_address_check', value: '' },
       { type: 'hidden', name: 'locale', value: 'fr' },
     ]);
-    expect(html).not.toMatch(/OPT_IN|J’accepte|consentement/);
+    expect(html).not.toMatch(/checkbox|OPT_IN|J’accepte|lists_27/);
   });
 
-  it('case des nouveautés jamais cochée d’avance', () => {
-    expect(html).toContain('Recevoir aussi les nouveautés d’Au propre (relecture critique, sessions suivantes)');
-    for (const balise of balises(html, 'input')) expect(balise).not.toMatch(/ checked/);
-  });
-
-  it('bouton « Recevoir le rappel », puis en petit la mention et le lien vers la politique de confidentialité', () => {
-    expect(html).toContain('<button type="submit" class="v-bouton v-bouton--secondaire">Recevoir le rappel</button>');
+  it('deux choix explicites, de même style : « Rappel et nouveautés », puis « Rappel seul »', () => {
+    expect(INSCRIPTION.avantRappel.choix).toEqual([
+      { libelle: 'Rappel et nouveautés', listes: ['rappel', 'nouveautes'] },
+      { libelle: 'Rappel seul', listes: ['rappel'] },
+    ]);
+    // Boutons simples : la touche Entrée ne vaut pas choix (aucun bouton d'envoi par défaut).
     expect(html).toContain(
-      '<p class="v-formulaire-inscription__information">Un e-mail le 1er décembre, désinscription en un clic. <a href="/confidentialite/#inscription">Politique de confidentialité</a></p>',
+      '<button type="button" class="v-bouton v-bouton--secondaire">Rappel et nouveautés</button><button type="button" class="v-bouton v-bouton--secondaire">Rappel seul</button>',
+    );
+    expect(html).not.toContain('type="submit"');
+  });
+
+  it('« Pas de spam » : le rythme exact, sous les boutons, avec le lien vers la politique de confidentialité', () => {
+    expect(html).toContain(
+      '<p class="v-formulaire-inscription__information">Pas de spam\u00A0: le rappel le 1er\u00A0décembre, puis un e-mail seulement à la sortie d’un nouvel outil d’Au propre, gratuit ou payant, comme la préparation à l’oral. Désinscription en un clic. <a href="/confidentialite/#inscription">Politique de confidentialité</a></p>',
     );
   });
 
@@ -89,22 +94,21 @@ describe('encart d’inscription', () => {
     expect(piege).toContain('value=""');
   });
 
-  it('après l’envoi du rappel : seulement les nouveautés, sans case', () => {
+  it('après l’envoi du rappel : un seul choix, les nouveautés', () => {
     const apres = rendu(ENVOI);
     expect(apres).toContain('Recevez les nouveautés d’Au propre');
-    expect(apres).toContain('Dont un guide pour préparer l’oral, envoyé en janvier.');
+    expect(apres).toContain('Un e-mail à la sortie de chaque nouvel outil, comme la préparation à l’oral.');
+    expect(balises(apres, 'button')).toHaveLength(1);
     expect(apres).toContain('>Recevoir les nouveautés</button>');
-    expect(apres).toContain('Désinscription en un clic.');
+    expect(apres).toContain('Pas de spam\u00A0: un e-mail seulement à la sortie d’un nouvel outil d’Au propre, gratuit ou payant.');
     expect(apres).not.toMatch(/rappel|clôture|1er/i);
-    expect(champs(apres).filter((champ) => champ.name === 'lists_27[]')).toEqual([
-      { type: 'hidden', name: 'lists_27[]', value: SITE.inscription.listes.nouveautes },
-    ]);
+    expect(INSCRIPTION.apresRappel.choix).toEqual([{ libelle: 'Recevoir les nouveautés', listes: ['nouveautes'] }]);
   });
 
   it('une fois l’inscription envoyée : la confirmation remplace le formulaire', () => {
     const envoyee = rendu(AVANT_ENVOI, true);
     expect(envoyee).not.toContain('<form');
-    expect(envoyee).toContain('C’est noté ! Un e-mail de confirmation vient de vous être envoyé.');
+    expect(envoyee).toContain('C’est noté\u202F! Un e-mail de confirmation vient de vous être envoyé.');
     expect(envoyee).toContain('role="status"');
   });
 
@@ -118,8 +122,13 @@ describe('encart d’inscription', () => {
 
   it('typographie française de tous les textes de l’inscription et du bandeau', () => {
     const textes = [
-      ...[INSCRIPTION.avantRappel, INSCRIPTION.apresRappel].flatMap((t) => [t.titre, t.texte, t.bouton, t.mention]),
-      INSCRIPTION.avantRappel.option.libelle,
+      ...[INSCRIPTION.avantRappel, INSCRIPTION.apresRappel].flatMap((t) => [
+        t.titre,
+        t.texte,
+        t.mention,
+        t.mentionCourte,
+        ...t.choix.map((choix) => choix.libelle),
+      ]),
       ...Object.values(INSCRIPTION.formulaire),
       ...Object.values(INSCRIPTION.panneau),
       INSCRIPTION.independance,
@@ -140,16 +149,14 @@ describe('bandeau de rappel', () => {
     );
   const html = rendre(false);
 
-  it('la question, puis le formulaire lui-même : l’adresse, « Recevoir le rappel » et « Non merci » de même style', () => {
-    expect(INSCRIPTION.panneau.question).toBe('Voulez-vous un rappel avant la clôture du 3 décembre ?');
+  it('la question, puis le formulaire lui-même : les deux choix et « Non merci », trois boutons de même style', () => {
+    expect(INSCRIPTION.panneau.question).toBe('Voulez-vous un rappel avant la clôture du 3\u00A0décembre\u202F?');
     expect(html).toContain(INSCRIPTION.panneau.question);
     expect(champs(html)[0]).toEqual({ type: 'email', name: 'EMAIL', value: '' });
-    expect(balises(html, 'button')).toEqual([
-      '<button type="submit" class="v-bouton v-bouton--secondaire">',
-      '<button type="button" class="v-bouton v-bouton--secondaire">',
-    ]);
-    expect(html).toMatch(/>Recevoir le rappel<\/button><button [^>]*>Non merci<\/button>/);
-    expect(html).toContain('Recevoir aussi les nouveautés d’Au propre');
+    expect(balises(html, 'button')).toEqual(Array(3).fill('<button type="button" class="v-bouton v-bouton--secondaire">'));
+    expect(html).toMatch(/>Rappel et nouveautés<\/button><button [^>]*>Rappel seul<\/button><button [^>]*>Non merci<\/button>/);
+    // Version courte de la mention : le bandeau doit tenir dans 40 % de l'écran d'un téléphone.
+    expect(html).toContain('Pas de spam\u00A0: un e-mail par nouvel outil, gratuit ou payant. Désinscription en un clic.');
   });
 
   it('libellé du champ conservé pour les lecteurs d’écran', () => {
@@ -158,7 +165,7 @@ describe('bandeau de rappel', () => {
 
   it('après un envoi depuis le bandeau : la confirmation, et « Fermer »', () => {
     const envoyee = rendre(true);
-    expect(envoyee).toContain('C’est noté ! Un e-mail de confirmation vient de vous être envoyé.');
+    expect(envoyee).toContain('C’est noté\u202F! Un e-mail de confirmation vient de vous être envoyé.');
     expect(envoyee).toContain('>Fermer</button>');
     expect(envoyee).not.toContain('<form');
   });

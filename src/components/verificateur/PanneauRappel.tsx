@@ -3,7 +3,7 @@
  * Verificateur.tsx, rien n'est stocké dans le navigateur) : la question et le
  * même formulaire que les encarts. Fixé en bas de l'écran et non modal : il ne
  * prend pas le focus et laisse le rapport lisible. « Non merci », bouton du même
- * style que l'envoi, ou Échap le ferment.
+ * style que les choix, ou Échap le ferment.
  *
  * Hauteur : au plus 40 % de la partie visible de l'écran, clavier ouvert compris
  * (visualViewport) ; au-delà, le bandeau défile. Il reste au-dessus du clavier,
@@ -45,11 +45,11 @@ export function PanneauRappel({ textes, envoyee, onEnvoyee, onFermer }: Propriet
     observateur.observe(element);
     reserver();
 
-    // Pendant la saisie, le champ et les boutons restent visibles, même si le bandeau défile.
+    // Pendant la saisie, le champ et la première ligne de choix restent visibles, même si le bandeau défile.
     const montrerLaSaisie = () => {
-      const ligne = element.querySelector<HTMLElement>('.v-formulaire-inscription__ligne');
-      if (!ligne || !element.contains(document.activeElement)) return;
-      const bas = ligne.offsetTop + ligne.offsetHeight + 12;
+      const choix = element.querySelector<HTMLElement>('.v-formulaire-inscription__ligne .v-bouton');
+      if (!choix || !element.contains(document.activeElement)) return;
+      const bas = choix.getBoundingClientRect().bottom - element.getBoundingClientRect().top + element.scrollTop + 12;
       if (bas > element.scrollTop + element.clientHeight) element.scrollTop = bas - element.clientHeight;
     };
     // Partie visible de l'écran : elle rétrécit quand le clavier s'ouvre.

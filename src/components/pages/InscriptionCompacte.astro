@@ -2,8 +2,9 @@
 /**
  * Version compacte de l'encart d'inscription (page des règles) : le même
  * formulaire que dans le rapport (FormulaireInscription.tsx), en HTML statique.
- * Le script, livré depuis le site, le contrôle et l'envoie au service d'e-mail
- * au clic sur le bouton (inscription/envoi.ts) : rien ne part avant. Rien ne
+ * Un seul champ, puis un bouton par choix : le clic vaut consentement à ses
+ * listes. Le script, livré depuis le site, contrôle l'adresse et envoie au
+ * service d'e-mail (inscription/envoi.ts) : rien ne part avant. Rien ne
  * s'affiche tant que l'adresse du formulaire est vide.
  *
  * Les deux périodes sont dans la page : la variante visible est celle de la
@@ -15,14 +16,12 @@ import { rappelEnvoye, SESSION } from '../../content/session';
 import { inscriptionActive, PAGES_DU_SITE, SITE } from '../../content/site';
 
 const envoye = rappelEnvoye();
-const avant = INSCRIPTION.avantRappel;
-const apres = INSCRIPTION.apresRappel;
 const variantes = [
-  { cle: 'rappel', textes: avant, visible: !envoye },
-  { cle: 'nouveautes', textes: apres, visible: envoye },
+  { cle: 'rappel', textes: INSCRIPTION.avantRappel, visible: !envoye },
+  { cle: 'nouveautes', textes: INSCRIPTION.apresRappel, visible: envoye },
 ];
 const TEXTES = INSCRIPTION.formulaire;
-const { champs, listes } = SITE.inscription;
+const { champs } = SITE.inscription;
 ---
 
 {
@@ -48,26 +47,25 @@ const { champs, listes } = SITE.inscription;
               </p>
             </div>
             <div class="v-actions">
-              <button
-                type="submit"
-                class="v-bouton v-bouton--secondaire"
-                data-bouton-rappel={avant.bouton}
-                data-bouton-nouveautes={apres.bouton}
-                data-envoi={TEXTES.envoi}
-              >
-                {envoye ? apres.bouton : avant.bouton}
-              </button>
+              {
+                variantes.flatMap(({ cle, textes, visible }) =>
+                  textes.choix.map((choix) => (
+                    <button
+                      type="button"
+                      class="v-bouton v-bouton--secondaire"
+                      data-variante={cle}
+                      data-listes={choix.listes.join(' ')}
+                      hidden={!visible}
+                    >
+                      {choix.libelle}
+                    </button>
+                  )),
+                )
+              }
             </div>
           </div>
         </div>
-
-        {/* Liste de la période, en champ caché : celle de l'autre période est désactivée (pas envoyée). */}
-        <input type="hidden" name={champs.listes} value={listes.rappel} data-liste="rappel" disabled={envoye} />
-        <input type="hidden" name={champs.listes} value={listes.nouveautes} data-liste="nouveautes" disabled={!envoye} />
-        <label class="v-choix v-formulaire-inscription__option" data-variante="rappel" hidden={envoye}>
-          <input type="checkbox" class="v-case" name={champs.listes} value={listes[avant.option.liste]} data-option={avant.option.liste} />
-          <span>{avant.option.libelle}</span>
-        </label>
+        <p class="v-formulaire-inscription__information" role="status" data-envoi hidden>{TEXTES.envoi}</p>
 
         <div class="v-formulaire-inscription__piege" aria-hidden="true">
           <input type="text" name={champs.piege} value="" tabindex="-1" autocomplete="off" />
@@ -76,9 +74,13 @@ const { champs, listes } = SITE.inscription;
 
         <p class="v-erreur-champ" role="alert" data-erreur="echec" hidden>{TEXTES.echec}</p>
         <p class="v-formulaire-inscription__information">
-          <span data-variante="rappel" hidden={envoye}>{avant.mention}</span><span data-variante="nouveautes" hidden={!envoye}
-            >{apres.mention}</span
-          >{' '}
+          {
+            variantes.map(({ cle, textes, visible }) => (
+              <span data-variante={cle} hidden={!visible}>
+                {textes.mention}
+              </span>
+            ))
+          }{' '}
           <a href={`${PAGES_DU_SITE.confidentialite.chemin}#inscription`}>{INSCRIPTION.confidentialite}</a>
         </p>
       </form>
@@ -103,15 +105,11 @@ const { champs, listes } = SITE.inscription;
     const formulaire = encart.querySelector<HTMLFormElement>('[data-inscription]');
     const confirmation = encart.querySelector<HTMLElement>('[data-confirmation]');
     if (!formulaire || !confirmation) continue;
-    // Seule la liste de la période part ; la case des nouveautés disparaît une fois le rappel envoyé.
-    const listesCachees = [...formulaire.querySelectorAll<HTMLInputElement>('input[type="hidden"][data-liste]')];
-    for (const liste of listesCachees) liste.disabled = (liste.dataset['liste'] === 'rappel') === envoye;
     const champEmail = formulaire.querySelector<HTMLInputElement>('input[type="email"]');
-    const caseOption = formulaire.querySelector<HTMLInputElement>('[data-option]');
     const piege = formulaire.querySelector<HTMLInputElement>('.v-formulaire-inscription__piege input');
-    const bouton = formulaire.querySelector<HTMLButtonElement>('button[type="submit"]');
-    const texteBouton = (envoye ? bouton?.dataset['boutonNouveautes'] : bouton?.dataset['boutonRappel']) ?? '';
-    if (bouton) bouton.textContent = texteBouton;
+    const enCoursDEnvoi = formulaire.querySelector<HTMLElement>('[data-envoi]');
+    // Les choix de la période : un bouton par choix, le clic vaut consentement à ses listes.
+    const choix = [...formulaire.querySelectorAll<HTMLButtonElement>('button[data-listes]')].filter((bouton) => !bouton.hidden);
     let enCours = false;
 
     /** Affiche le message d'une erreur (et seulement lui) ; aria-invalid et aria-describedby suivent. */
@@ -125,31 +123,25 @@ const { champs, listes } = SITE.inscription;
       else champEmail?.removeAttribute('aria-describedby');
     };
 
-    formulaire.addEventListener('submit', (evenement) => {
-      evenement.preventDefault();
-      if (enCours) return;
-      const email = champEmail?.value ?? '';
-      if (!adresseValide(email)) {
-        signaler('adresse-invalide');
-        champEmail?.focus();
-        return;
-      }
+    /** Vrai si l'adresse peut partir ; sinon, message sous le champ et focus dessus. */
+    const controler = () => {
+      if (adresseValide(champEmail?.value ?? '')) return true;
+      signaler('adresse-invalide');
+      champEmail?.focus();
+      return false;
+    };
+
+    const soumettre = (bouton: HTMLButtonElement) => {
+      if (enCours || !controler()) return;
       signaler(null);
-      const listes = [
-        ...listesCachees.filter((liste) => !liste.disabled).map((liste) => liste.dataset['liste'] as ListeInscription),
-        ...(caseOption?.checked && !caseOption.closest('[hidden]') ? [caseOption.dataset['option'] as ListeInscription] : []),
-      ];
+      const listes = (bouton.dataset['listes'] ?? '').split(' ').filter(Boolean) as ListeInscription[];
       enCours = true;
-      if (bouton) {
-        bouton.disabled = true;
-        bouton.textContent = bouton.dataset['envoi'] ?? '';
-      }
-      void envoyerInscription({ email, listes, piege: piege?.value ?? '' }).then((resultat) => {
+      for (const autre of choix) autre.disabled = true;
+      if (enCoursDEnvoi) enCoursDEnvoi.hidden = false;
+      void envoyerInscription({ email: champEmail?.value ?? '', listes, piege: piege?.value ?? '' }).then((resultat) => {
         enCours = false;
-        if (bouton) {
-          bouton.disabled = false;
-          bouton.textContent = texteBouton;
-        }
+        for (const autre of choix) autre.disabled = false;
+        if (enCoursDEnvoi) enCoursDEnvoi.hidden = true;
         if (resultat === 'envoyee') {
           formulaire.hidden = true;
           confirmation.hidden = false;
@@ -159,6 +151,31 @@ const { champs, listes } = SITE.inscription;
         signaler(resultat);
         if (resultat === 'adresse-refusee') champEmail?.focus();
       });
+    };
+
+    for (const bouton of choix) bouton.addEventListener('click', () => soumettre(bouton));
+
+    // Entrée dans le champ : avec un seul choix, il est sans ambiguïté ; sinon, on amène sur les choix.
+    // Le champ piège compte comme un second champ : Entrée n'enverrait pas le formulaire de lui-même.
+    const entree = () => {
+      const [seul, ...autres] = choix;
+      if (seul && autres.length === 0) {
+        soumettre(seul);
+        return;
+      }
+      if (controler()) {
+        signaler(null);
+        choix[0]?.focus();
+      }
+    };
+    champEmail?.addEventListener('keydown', (evenement) => {
+      if (evenement.key !== 'Enter') return;
+      evenement.preventDefault();
+      entree();
+    });
+    formulaire.addEventListener('submit', (evenement) => {
+      evenement.preventDefault();
+      entree();
     });
   }
 </script>

@@ -2,7 +2,7 @@
 
 Mis à jour le 15 novembre 2026. Objectif : V1 en ligne sous 48 heures (prévue vers le 10 novembre 2026), dépôt des dossiers au plus tard le 3 décembre 2026 à 23 h 59.
 
-**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page, puis réduit à un seul champ (15 novembre).
+**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page, à un seul champ et deux choix, « Rappel et nouveautés » ou « Rappel seul » (15 novembre).
 
 **Tests** : 572 tests Vitest, 309 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
 
@@ -799,6 +799,26 @@ L'éditeur a simplifié le formulaire Brevo (demandé le 15 novembre 2026) : plu
 - Vitest (`tests/content/inscription.test.ts`) : un seul champ, rappel caché, case des nouveautés non cochée, ni `OPT_IN` ni case d'accord, mention et lien, période après le rappel, bandeau (formulaire, boutons de même style, libellé masqué mais lu), champs envoyés.
 - Playwright (`tests/e2e/inscription.spec.ts`, 12 tests) : bandeau (boutons de même style et de même hauteur, Échap sauf pendant la saisie, 40 % de la hauteur visible avant et après un clavier simulé), une fois par visite, place des encarts, aucune requête avant l'envoi puis l'adresse et le rappel seuls, case des nouveautés, adresse incomplète, refus et panne de Brevo, après le rappel, page des règles avant et après le rappel.
 
+## Inscription : deux choix explicites pour capter les nouveautés : terminée
+
+Objectif de l'éditeur (15 novembre 2026) : que la plupart des visiteurs donnent leur adresse pour recevoir les nouveautés, dont la future préparation à l'oral, en restant dans la loi. Vérifié auprès de la CNIL :
+
+- la prospection par e-mail vers des particuliers exige un consentement préalable, libre, spécifique, éclairé, par un acte positif ; pas de case précochée ([CNIL, règles d'or](https://www.cnil.fr/fr/les-regles-dor-de-la-prospection-par-courrier-electronique-0)) ;
+- l'exception « clients, produits analogues » suppose une vente ou une prestation : elle ne couvre pas un outil gratuit ([CNIL](https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique-sms-mms-et-automate-dappel)) ; elle couvrira les acheteurs de la relecture critique ;
+- un consentement imposé en échange d'un service n'est pas libre (lignes directrices 5/2020 du CEPD) : le rapport reste visible sans e-mail, et le rappel ne dépend pas des nouveautés ;
+- conséquence : un inscrit au seul rappel ne peut pas recevoir l'offre de l'oral.
+
+**Ce qui change**
+
+- La case « Recevoir aussi les nouveautés », peu vue et peu cochée, est remplacée par deux boutons de même style : « Rappel et nouveautés » et « Rappel seul ». Le clic vaut consentement à ces listes ; rien n'est choisi d'avance. Dans le bandeau, « Non merci » est un troisième bouton du même style.
+- La touche Entrée dans le champ amène sur le premier choix sans rien envoyer (le champ piège empêche l'envoi implicite du formulaire ; Entrée est donc interceptée dans le champ). Avec un seul choix (après l'envoi du rappel), Entrée l'envoie.
+- « Pas de spam » sous les boutons, avec le rythme exact : le rappel le 1er décembre, puis un e-mail seulement à la sortie d'un nouvel outil, gratuit ou payant, comme la préparation à l'oral ; désinscription en un clic. Version courte dans le bandeau, pour qu'elle tienne, entière, dans les 40 % de l'écran d'un téléphone (mesuré à 390 × 664).
+- Texte de l'encart : « Nous vous envoyons un e-mail de rappel le 1er décembre. »
+- Politique de confidentialité : finalités (le rappel, un e-mail le 1er décembre ; un e-mail par nouvel outil, gratuit ou payant, pas de lettre régulière), consentement donné par le clic sur l'un des deux choix, ce qui est envoyé (le choix).
+- `TextesInscription` : `choix` (libellé et listes de chaque bouton), `mention`, `mentionCourte`.
+
+**Tests** : Vitest (deux choix de même style, aucun bouton d'envoi par défaut, mentions, typographie) ; Playwright (`inscription.spec.ts`, 12 tests : trois boutons de même style et de même hauteur dans le bandeau, « Pas de spam » entièrement visible, Entrée qui amène sur les choix sans rien envoyer, « Rappel seul » qui n'inscrit qu'au rappel, « Rappel et nouveautés » aux deux listes, après le rappel, page des règles).
+
 ## Correction : plus de visa du chef d'établissement : terminée
 
 Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef d'établissement ne sont plus exigés pour le RAEP : le candidat atteste sur l'honneur, par sa signature, l'authenticité des informations du dossier. « Depuis la session 2025, l'obligation du visa du chef d'établissement est remplacée par la signature du candidat » ([rapport espagnol 2026](https://www.devenirenseignant.gouv.fr/media/20567/download), p. 7). Le jury de SVT situe le changement à la session 2024 et déclare hors norme les dossiers contenant un avis du chef d'établissement ([rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download), p. 7 et 8). Les deux rapports, relus, divergent sur l'année, pas sur la règle de la session 2027.
@@ -895,7 +915,10 @@ Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef
 | 15/11/2026 | Aucune case cochée d'avance, sauf le rappel juste après « Oui, me le rappeler » ; consentement jamais coché | Consentement explicite ; le clic sur « Oui » exprime déjà le choix du rappel. *Remplacé le même jour par le formulaire à un seul champ.* |
 | 15/11/2026 | Formulaire à un seul champ, l'envoi vaut consentement ; une case non cochée pour les nouveautés ; confirmation simple (demandé) | Inscription simplifiée au maximum, toujours facultative ; l'éditeur a retiré l'opt-in et la double confirmation du formulaire Brevo |
 | 15/11/2026 | Le formulaire dans le bandeau ; « Non merci » vrai bouton, aussi visible que l'envoi ; bandeau limité à 40 % de la hauteur visible, clavier compris (demandé) | Refuser doit rester aussi simple qu'accepter ; le rapport doit rester lisible derrière |
-| 15/11/2026 | « Relecture critique » de nouveau citée, dans le libellé de la case des nouveautés (demandé) | Libellé fourni par l'éditeur ; l'annonce avait été retirée de l'encart le 11 novembre |
+| 15/11/2026 | « Relecture critique » de nouveau citée, dans le libellé de la case des nouveautés (demandé) | Libellé fourni par l'éditeur ; l'annonce avait été retirée de l'encart le 11 novembre. *Remplacé le même jour : la case a disparu au profit des deux choix.* |
+| 15/11/2026 | Deux choix de même style, « Rappel et nouveautés » et « Rappel seul », au lieu d'une case non cochée | Capter les nouveautés en restant dans la loi : un choix explicite au moment du clic, sans case précochée ni contrepartie imposée (CNIL, CEPD 5/2020) |
+| 15/11/2026 | « Pas de spam » avec le rythme exact, et « gratuit ou payant » pour les nouveautés | Lever la crainte du spam, premier frein ; consentement éclairé sur le caractère commercial des nouveaux outils |
+| 15/11/2026 | La touche Entrée ne vaut pas choix quand il y en a deux | Le consentement aux nouveautés doit venir d'un clic sur ce choix précis |
 | 30/11/2026 | Vidéo : « Page de couverture incomplète ou non signée » remplace « Ni visa ni cachet » ; mention « session 2026 » (demandé) | Le visa n'est plus exigé (rapports espagnol et SVT 2026) ; les quatre motifs sont vérifiés dans les rapports 2026 |
 
 **Couleurs ajustées** (30/10). *En partie remplacé le 31/10 : le bleu de DESIGN.md (`#0075de`, `#005fb8`, `#e6f3fe`) a laissé la place au bleu encre `#1E4A9A` et à sa teinte `#E8EEF8`, et le fond `#f6f5f4` au papier `#FBFAF7` (voir « Identité visuelle » et « Un site plus chaleureux »). Le texte secondaire `#615d59` et les couleurs d'état restent en vigueur.*

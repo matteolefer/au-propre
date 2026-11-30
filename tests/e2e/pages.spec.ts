@@ -240,14 +240,16 @@ test('confidentialité : statistiques hors du vérificateur, e-mails de contact,
 
   if (!inscriptionActive()) return;
   const inscription = page.locator('#inscription').locator('..');
-  await expect(inscription).toContainText('Vous rappeler la date limite de dépôt avant la clôture.');
-  await expect(inscription).toContainText('Si vous l’avez choisi, vous envoyer les nouveautés d’Au propre');
-  await expect(inscription).toContainText('Votre consentement, donné en envoyant le formulaire. Vous pouvez le retirer à tout moment');
+  await expect(inscription).toContainText('Vous rappeler la date limite de dépôt avant la clôture\u00A0: un e-mail, le 1er\u00A0décembre.');
+  await expect(inscription).toContainText('vous écrire à la sortie de chaque nouvel outil d’Au propre, gratuit ou payant');
+  await expect(inscription).toContainText('un e-mail par nouvel outil, pas de lettre régulière.');
+  await expect(inscription).toContainText('Votre consentement, donné en cliquant sur «\u00A0Rappel et nouveautés\u00A0» ou «\u00A0Rappel seul\u00A0».');
+  await expect(inscription).toContainText('Rien n’est choisi d’avance.');
   await expect(inscription).toContainText('Jusqu’à votre désinscription, et au plus 3\u00A0ans après votre dernier contact actif');
   await expect(inscription).toContainText('En un clic, par le lien présent dans chaque e-mail.');
   // Formulaire dans nos pages : ce qui part, quand, et rien du dossier.
-  await expect(inscription).toContainText('Votre adresse e-mail, la liste choisie (le rappel, plus les nouveautés si vous cochez la case)');
-  await expect(inscription).toContainText('Rien ne part avant que vous l’envoyiez');
+  await expect(inscription).toContainText('Votre adresse e-mail, votre choix (le rappel seul, ou le rappel et les nouveautés)');
+  await expect(inscription).toContainText('Rien ne part avant votre clic');
   await expect(inscription).toContainText('la page lui envoie directement ces données, sans cookie.');
   await expect(inscription).toContainText('Il vous envoie ensuite un e-mail de confirmation.');
   await expect(inscription).not.toContainText(/votre accord|confirmez ensuite/);

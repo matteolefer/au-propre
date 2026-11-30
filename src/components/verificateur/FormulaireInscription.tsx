@@ -1,27 +1,29 @@
 /**
- * Formulaire d'inscription du rapport et du bandeau : un seul champ, l'adresse.
- * L'envoi vaut consentement : il inscrit à la liste de la période (champ caché),
- * plus les nouveautés si leur case, jamais cochée d'avance, l'est. Rien ne part
- * avant le clic (inscription/envoi.ts). Même balisage que la version de la page
- * des règles (InscriptionCompacte.astro).
+ * Formulaire d'inscription du rapport et du bandeau : un seul champ, l'adresse,
+ * puis un bouton par choix (« Rappel et nouveautés », « Rappel seul »), de même
+ * style. Le clic sur un choix vaut consentement à ses listes, et à elles seules :
+ * rien n'est coché ni choisi d'avance. La touche Entrée dans le champ ne choisit
+ * pas à la place de la personne : elle amène sur le premier choix (sauf s'il n'y
+ * en a qu'un). Rien ne part avant le clic (inscription/envoi.ts). Même balisage
+ * que la version de la page des règles (InscriptionCompacte.astro).
  */
 import { useEffect, useId, useRef, useState } from 'react';
-import { INSCRIPTION, type TextesInscription } from '../../content/interface.fr';
+import { INSCRIPTION, type ChoixInscription, type TextesInscription } from '../../content/interface.fr';
 import { PAGES_DU_SITE, SITE } from '../../content/site';
 import { adresseValide, envoyerInscription } from '../inscription/envoi';
 
 const TEXTES = INSCRIPTION.formulaire;
-const { champs, listes } = SITE.inscription;
+const { champs } = SITE.inscription;
 
 interface Proprietes {
-  /** Textes de la période : liste envoyée, case proposée, bouton, mention. */
+  /** Textes de la période : choix proposés et mention. */
   textes: TextesInscription;
   /** Vrai dès qu'un des formulaires de la page a été envoyé : la confirmation le remplace. */
   envoyee: boolean;
   onEnvoyee: () => void;
   /** Bandeau : libellé du champ masqué (la question en tient lieu), mise en page serrée. */
   compact?: boolean;
-  /** Bandeau : « Non merci », puis « Fermer », à côté du bouton d'envoi et du même style. */
+  /** Bandeau : « Non merci », puis « Fermer », à côté des choix et du même style. */
   secondaire?: { libelle: string; onClick: () => void } | undefined;
 }
 
@@ -30,14 +32,14 @@ type Etat = 'pret' | 'adresse-invalide' | 'en-cours' | 'adresse-refusee' | 'eche
 export function FormulaireInscription({ textes, envoyee, onEnvoyee, compact = false, secondaire }: Proprietes) {
   const id = useId();
   const [email, setEmail] = useState('');
-  const [option, setOption] = useState(false);
   const [etat, setEtat] = useState<Etat>('pret');
   const champEmail = useRef<HTMLInputElement>(null);
+  const premierChoix = useRef<HTMLButtonElement>(null);
   const piege = useRef<HTMLInputElement>(null);
   const confirmation = useRef<HTMLParagraphElement>(null);
   const envoyeIci = useRef(false);
 
-  // Le bouton disparaît avec le formulaire : le focus passe à la confirmation qui le remplace.
+  // Les boutons disparaissent avec le formulaire : le focus passe à la confirmation qui le remplace.
   useEffect(() => {
     if (envoyee && envoyeIci.current) confirmation.current?.focus();
   }, [envoyee]);
@@ -59,19 +61,18 @@ export function FormulaireInscription({ textes, envoyee, onEnvoyee, compact = fa
     );
   }
 
-  const soumettre = async () => {
-    if (etat === 'en-cours') return;
-    if (!adresseValide(email)) {
-      setEtat('adresse-invalide');
-      champEmail.current?.focus();
-      return;
-    }
+  /** Vrai si l'adresse peut partir ; sinon, message sous le champ et focus dessus. */
+  const controler = () => {
+    if (adresseValide(email)) return true;
+    setEtat('adresse-invalide');
+    champEmail.current?.focus();
+    return false;
+  };
+
+  const soumettre = async (choix: ChoixInscription) => {
+    if (etat === 'en-cours' || !controler()) return;
     setEtat('en-cours');
-    const resultat = await envoyerInscription({
-      email,
-      listes: [textes.liste, ...(textes.option && option ? [textes.option.liste] : [])],
-      piege: piege.current?.value ?? '',
-    });
+    const resultat = await envoyerInscription({ email, listes: choix.listes, piege: piege.current?.value ?? '' });
     if (resultat === 'envoyee') {
       envoyeIci.current = true;
       onEnvoyee();
@@ -79,6 +80,19 @@ export function FormulaireInscription({ textes, envoyee, onEnvoyee, compact = fa
     }
     setEtat(resultat);
     if (resultat === 'adresse-refusee') champEmail.current?.focus();
+  };
+
+  // Entrée dans le champ : avec un seul choix, il est sans ambiguïté ; sinon, on amène sur les choix.
+  const entree = () => {
+    const [seul, ...autres] = textes.choix;
+    if (seul && autres.length === 0) {
+      void soumettre(seul);
+      return;
+    }
+    if (controler()) {
+      setEtat('pret');
+      premierChoix.current?.focus();
+    }
   };
 
   const erreurEmail =
@@ -92,7 +106,7 @@ export function FormulaireInscription({ textes, envoyee, onEnvoyee, compact = fa
       noValidate
       onSubmit={(evenement) => {
         evenement.preventDefault();
-        void soumettre();
+        entree();
       }}
     >
       <div className="v-champ">
@@ -112,6 +126,12 @@ export function FormulaireInscription({ textes, envoyee, onEnvoyee, compact = fa
               placeholder={compact ? TEXTES.email : undefined}
               value={email}
               onChange={(evenement) => setEmail(evenement.target.value)}
+              // Le champ piège compte comme un second champ : Entrée n'enverrait pas le formulaire de lui-même.
+              onKeyDown={(evenement) => {
+                if (evenement.key !== 'Enter') return;
+                evenement.preventDefault();
+                entree();
+              }}
               aria-invalid={erreurEmail ? true : undefined}
               aria-describedby={erreurEmail ? `${id}-erreur` : undefined}
             />
@@ -122,27 +142,26 @@ export function FormulaireInscription({ textes, envoyee, onEnvoyee, compact = fa
             )}
           </div>
           <div className="v-actions">
-            <button type="submit" className="v-bouton v-bouton--secondaire" disabled={etat === 'en-cours'}>
-              {etat === 'en-cours' ? TEXTES.envoi : textes.bouton}
-            </button>
+            {textes.choix.map((choix, rang) => (
+              <button
+                key={choix.libelle}
+                ref={rang === 0 ? premierChoix : undefined}
+                type="button"
+                className="v-bouton v-bouton--secondaire"
+                disabled={etat === 'en-cours'}
+                onClick={() => void soumettre(choix)}
+              >
+                {choix.libelle}
+              </button>
+            ))}
             {boutonSecondaire}
           </div>
         </div>
       </div>
-
-      <input type="hidden" name={champs.listes} value={listes[textes.liste]} />
-      {textes.option && (
-        <label className="v-choix v-formulaire-inscription__option">
-          <input
-            type="checkbox"
-            className="v-case"
-            name={champs.listes}
-            value={listes[textes.option.liste]}
-            checked={option}
-            onChange={(evenement) => setOption(evenement.target.checked)}
-          />
-          <span>{textes.option.libelle}</span>
-        </label>
+      {etat === 'en-cours' && (
+        <p className="v-formulaire-inscription__information" role="status">
+          {TEXTES.envoi}
+        </p>
       )}
 
       {/* Champ piège du code Brevo : invisible, hors du parcours au clavier, laissé vide. */}
@@ -157,7 +176,7 @@ export function FormulaireInscription({ textes, envoyee, onEnvoyee, compact = fa
         </p>
       )}
       <p className="v-formulaire-inscription__information">
-        {textes.mention} <a href={`${PAGES_DU_SITE.confidentialite.chemin}#inscription`}>{INSCRIPTION.confidentialite}</a>
+        {compact ? textes.mentionCourte : textes.mention} <a href={`${PAGES_DU_SITE.confidentialite.chemin}#inscription`}>{INSCRIPTION.confidentialite}</a>
       </p>
     </form>
   );

@@ -251,45 +251,48 @@ export const RAPPORT = {
   },
 } as const;
 
+/** Un choix d'inscription : un bouton, et les listes auxquelles il inscrit. */
+export interface ChoixInscription {
+  libelle: string;
+  listes: readonly ListeInscription[];
+}
+
 /** Textes de l'inscription pour l'une de ses deux périodes. */
 export interface TextesInscription {
   titre: string;
   texte: string;
-  /** Liste toujours envoyée, en champ caché. */
-  liste: ListeInscription;
-  /** Liste ajoutée par une case non cochée d'avance ; null s'il n'y en a pas. */
-  option: { liste: ListeInscription; libelle: string } | null;
-  bouton: string;
-  /** Sous le bouton, en petit, avant le lien vers la politique de confidentialité. */
+  /** Un bouton par choix, de même style : cliquer vaut consentement à ces listes, et à elles seules. */
+  choix: readonly ChoixInscription[];
+  /** Sous les boutons, en petit, avant le lien vers la politique de confidentialité. */
   mention: string;
+  /** La même, raccourcie pour le bandeau, qui doit tenir dans 40 % de l'écran d'un téléphone. */
+  mentionCourte: string;
 }
 
 /**
  * Inscription facultative par e-mail, affichée si l'adresse du formulaire est renseignée :
  * dans le rapport (après le résumé, à la fin, et dans le bandeau du premier rapport) et sur
- * la page des règles. Un seul champ : l'envoi vaut consentement. Jusqu'à l'envoi du rappel
- * (SESSION.rappel), il inscrit au rappel, et une case ajoute les nouveautés. Ensuite, il
- * n'inscrit plus qu'aux nouveautés.
+ * la page des règles. Un seul champ, puis un bouton par choix : le clic vaut consentement.
+ * Jusqu'à l'envoi du rappel (SESSION.rappel), « Rappel et nouveautés » ou « Rappel seul ».
+ * Ensuite, seulement les nouveautés. Rien n'est coché ni choisi d'avance.
  */
 export const INSCRIPTION = {
   avantRappel: {
     titre: 'Recevez un rappel avant la clôture',
-    texte: `Le dépôt dans Cyclades ferme le ${SESSION.cloture.date} à ${SESSION.cloture.heure}. Nous vous envoyons un e-mail de rappel avant cette date.`,
-    liste: 'rappel',
-    option: {
-      liste: 'nouveautes',
-      libelle: 'Recevoir aussi les nouveautés d’Au propre (relecture critique, sessions suivantes)',
-    },
-    bouton: 'Recevoir le rappel',
-    mention: `Un e-mail le ${SESSION.rappel.date}, désinscription en un clic.`,
+    texte: `Le dépôt dans Cyclades ferme le ${SESSION.cloture.date} à ${SESSION.cloture.heure}. Nous vous envoyons un e-mail de rappel le ${SESSION.rappel.date}.`,
+    choix: [
+      { libelle: 'Rappel et nouveautés', listes: ['rappel', 'nouveautes'] },
+      { libelle: 'Rappel seul', listes: ['rappel'] },
+    ],
+    mention: `Pas de spam${ESP}: le rappel le ${SESSION.rappel.date}, puis un e-mail seulement à la sortie d’un nouvel outil d’Au propre, gratuit ou payant, comme la préparation à l’oral. Désinscription en un clic.`,
+    mentionCourte: `Pas de spam${ESP}: un e-mail par nouvel outil, gratuit ou payant. Désinscription en un clic.`,
   },
   apresRappel: {
     titre: 'Recevez les nouveautés d’Au propre',
-    texte: 'Dont un guide pour préparer l’oral, envoyé en janvier.',
-    liste: 'nouveautes',
-    option: null,
-    bouton: 'Recevoir les nouveautés',
-    mention: 'Désinscription en un clic.',
+    texte: 'Un e-mail à la sortie de chaque nouvel outil, comme la préparation à l’oral.',
+    choix: [{ libelle: 'Recevoir les nouveautés', listes: ['nouveautes'] }],
+    mention: `Pas de spam${ESP}: un e-mail seulement à la sortie d’un nouvel outil d’Au propre, gratuit ou payant. Désinscription en un clic.`,
+    mentionCourte: `Pas de spam${ESP}: un e-mail par nouvel outil, gratuit ou payant. Désinscription en un clic.`,
   },
   formulaire: {
     email: 'Votre adresse e-mail',

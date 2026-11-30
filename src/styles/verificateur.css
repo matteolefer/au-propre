@@ -826,18 +826,18 @@ h2.v-message__titre {
     flex: 1 1 100%;
   }
 
-  /* Bandeau : le champ sur toute la largeur, puis les deux boutons côte à côte, de même taille. */
-  .v-panneau-rappel .v-formulaire-inscription__email {
+  /* Bandeau : le champ sur toute la largeur, puis les boutons sur toute la largeur, côte à côte s'ils tiennent. */
+  .v-panneau-rappel .v-formulaire-inscription__email,
+  .v-panneau-rappel .v-formulaire-inscription__ligne .v-actions {
     flex-basis: 100%;
   }
 
-  .v-panneau-rappel .v-formulaire-inscription__ligne .v-actions {
-    flex: 1 1 100%;
-    flex-wrap: nowrap;
+  .v-panneau-rappel .v-actions {
+    gap: var(--spacing-8);
   }
 
   .v-panneau-rappel .v-bouton {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     padding-inline: var(--spacing-12);
   }
 
