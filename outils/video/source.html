@@ -155,6 +155,8 @@ body {
   display: flex; align-items: center; gap: 18px; background: #FFFFFF; border: 2px solid #E7E3DA;
   border-radius: 20px; padding: 24px 22px; font-size: 34px; font-weight: 600; line-height: 1.15; opacity: 0;
 }
+/* Carré : les deux motifs les plus longs sur toute la largeur, chacun sur une ligne. */
+.carre .motif:nth-child(n+3) { grid-column: 1 / -1; }
 .motif .x { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #B42318; display: grid; place-items: center; }
 .motif .x svg { width: 26px; height: 26px; }
 .motif .x path { stroke: #FFFFFF; stroke-width: 3.4; stroke-linecap: round; fill: none; }
@@ -338,9 +340,9 @@ body {
       <div class="motif"><span class="x"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>Une page de trop</div>
       <div class="motif"><span class="x"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>Un CV en partie 1</div>
       <div class="motif"><span class="x"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>Plus de 10 pages d’annexes</div>
-      <div class="motif"><span class="x"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>Ni visa ni cachet</div>
+      <div class="motif"><span class="x"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>Page de couverture incomplète ou non signée</div>
     </div>
-    <p class="src mcap">Motifs cités par les jurys, sessions 2023 à 2025</p>
+    <p class="src mcap">Motifs cités par les jurys, session 2026</p>
     <p class="punch2 serif">Tout cela se vérifie avant le dépôt.</p>
   </div>
 

@@ -799,6 +799,14 @@ L'éditeur a simplifié le formulaire Brevo (demandé le 15 novembre 2026) : plu
 - Vitest (`tests/content/inscription.test.ts`) : un seul champ, rappel caché, case des nouveautés non cochée, ni `OPT_IN` ni case d'accord, mention et lien, période après le rappel, bandeau (formulaire, boutons de même style, libellé masqué mais lu), champs envoyés.
 - Playwright (`tests/e2e/inscription.spec.ts`, 12 tests) : bandeau (boutons de même style et de même hauteur, Échap sauf pendant la saisie, 40 % de la hauteur visible avant et après un clavier simulé), une fois par visite, place des encarts, aucune requête avant l'envoi puis l'adresse et le rappel seuls, case des nouveautés, adresse incomplète, refus et panne de Brevo, après le rappel, page des règles avant et après le rappel.
 
+## Correction : plus de visa du chef d'établissement : terminée
+
+Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef d'établissement ne sont plus exigés pour le RAEP : le candidat atteste sur l'honneur, par sa signature, l'authenticité des informations du dossier. « Depuis la session 2025, l'obligation du visa du chef d'établissement est remplacée par la signature du candidat » ([rapport espagnol 2026](https://www.devenirenseignant.gouv.fr/media/20567/download), p. 7). Le jury de SVT situe le changement à la session 2024 et déclare hors norme les dossiers contenant un avis du chef d'établissement ([rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download), p. 7 et 8). Les deux rapports, relus, divergent sur l'année, pas sur la règle de la session 2027.
+
+- **Site** : aucune mention de visa, de cachet ni d'attestation du chef d'établissement, dans le code comme dans les pages produites (règles, pages par concours, checklist, rapport). La checklist demande déjà la signature et l'attestation sur l'honneur du candidat (S2, S5, S6). Rien à corriger.
+- **Vidéo** : la carte « Ni visa ni cachet » devient « Page de couverture incomplète ou non signée » : « page de couverture non conforme ou incomplète » ([rapport arabe 2026](https://www.devenirenseignant.gouv.fr/media/20561/download), p. 7) ; sans signature, le dossier est hors norme ([rapport HG 2026](https://www.devenirenseignant.gouv.fr/media/20558/download), p. 28). Sous les cartes, « Motifs cités par les jurys, session 2026 » au lieu de « sessions 2023 à 2025 » : les trois autres motifs sont aussi dans le rapport HG 2026 (p. 29 et 31). En carré, les deux motifs les plus longs passent sur toute la largeur, chacun sur une ligne. Rendu relancé.
+- **Synthèse des règles** (`docs/Dossier RAEP – … règles officielles,.md`) : le point à vérifier sur l'attestation du chef d'établissement est tranché. Le rapport arts plastiques 2026 cite une version de l'arrêté qui n'est plus en vigueur.
+
 ## Décisions prises
 
 | Date | Décision | Raison |
@@ -888,6 +896,7 @@ L'éditeur a simplifié le formulaire Brevo (demandé le 15 novembre 2026) : plu
 | 15/11/2026 | Formulaire à un seul champ, l'envoi vaut consentement ; une case non cochée pour les nouveautés ; confirmation simple (demandé) | Inscription simplifiée au maximum, toujours facultative ; l'éditeur a retiré l'opt-in et la double confirmation du formulaire Brevo |
 | 15/11/2026 | Le formulaire dans le bandeau ; « Non merci » vrai bouton, aussi visible que l'envoi ; bandeau limité à 40 % de la hauteur visible, clavier compris (demandé) | Refuser doit rester aussi simple qu'accepter ; le rapport doit rester lisible derrière |
 | 15/11/2026 | « Relecture critique » de nouveau citée, dans le libellé de la case des nouveautés (demandé) | Libellé fourni par l'éditeur ; l'annonce avait été retirée de l'encart le 11 novembre |
+| 30/11/2026 | Vidéo : « Page de couverture incomplète ou non signée » remplace « Ni visa ni cachet » ; mention « session 2026 » (demandé) | Le visa n'est plus exigé (rapports espagnol et SVT 2026) ; les quatre motifs sont vérifiés dans les rapports 2026 |
 
 **Couleurs ajustées** (30/10). *En partie remplacé le 31/10 : le bleu de DESIGN.md (`#0075de`, `#005fb8`, `#e6f3fe`) a laissé la place au bleu encre `#1E4A9A` et à sa teinte `#E8EEF8`, et le fond `#f6f5f4` au papier `#FBFAF7` (voir « Identité visuelle » et « Un site plus chaleureux »). Le texte secondaire `#615d59` et les couleurs d'état restent en vigueur.*
 
@@ -923,6 +932,7 @@ L'éditeur a simplifié le formulaire Brevo (demandé le 15 novembre 2026) : plu
 - S10 : la page refuse la lecture automatique (403). Les sources du CPE reposent sur la décision validée et sur le rapport S11, relu.
 - La date de clôture est encore écrite en dur ailleurs que dans `session.ts` : accueil, vérificateur, checklist (la page des règles la tire désormais de `session.ts`). L'année 2027 est aussi écrite dans les titres de `site.ts`. À rattacher avant la session 2028.
 - **CPE et calendrier S3** : le calendrier S3 ne couvre pas le CPE (vérifié le 11 novembre). Pourtant, pour un candidat au CPE, la checklist du rapport cite S3 pour la date de dépôt (« jeudi 3 décembre 2026 à 23 h 59 ») et pour la couverture, et R01 cite S2 et S3, deux pages qui ne nomment pas le CPE. La page `/regles/` donne aussi la date avec S3 pour tous les concours. Des sites syndicaux annoncent la même date pour le CPE, mais aucune page officielle n'a pu être lue (403). À trancher : trouver la source officielle du CPE, ou adapter ces textes pour le CPE.
+- R16 ne cherche pas « avis du chef d'établissement », que le jury de SVT 2026 classe parmi les documents non autorisés (dossier hors norme, [rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download), p. 8). L'ajouter demande une nouvelle source dans SPEC : à valider.
 
 **Fixtures à ajouter** (voir `tests/fixtures/README.md`)
 

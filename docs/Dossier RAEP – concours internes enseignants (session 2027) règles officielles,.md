@@ -83,7 +83,7 @@ La forme est vérifiée avant le fond : un dossier qui dépasse les pages ou ign
 | En-tête et pied de page | 1,25 cm à partir du bord | Obligatoire | Idem |
 | Paragraphes | Sans retrait en début de paragraphe | Obligatoire | Idem |
 | Annexes | 1 ou 2 exemples de documents ou travaux liés à l'activité décrite, 10 pages maximum pour l'ensemble | Obligatoire (le jury peut ignorer un volume supérieur) | Idem |
-| Authenticité | Le candidat atteste sur l'honneur l'authenticité de toutes les informations du dossier | Obligatoire | Idem |
+| Authenticité | Le candidat atteste sur l'honneur, par sa signature, l'authenticité de toutes les informations du dossier. Le visa et le cachet du chef d'établissement ne sont plus exigés | Obligatoire | Idem ; [rapport espagnol 2026](https://www.devenirenseignant.gouv.fr/media/20567/download) ; [rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download) |
 | Fichier | PDF nommé aux nom et prénom du candidat | Obligatoire | [Note de service, BO n° 36 de 2026](https://www.education.gouv.fr/bo/2026/Hebdo36/MENH2622420N) |
 | Texte justifié, dossier paginé | Pagination obligatoire selon la page de garde, rappelée par le jury de lettres modernes 2026 ; texte justifié demandé par les jurys d'histoire-géographie et de lettres | Pagination : obligatoire ; texte justifié : recommandé | [Vade-mecum RAEP HG, académie de La Réunion](https://www.ac-reunion.fr/sites/ac_reunion/files/2025-07/vade-mecum-raep-hg-45508.pdf) |
 
@@ -94,6 +94,8 @@ Les marges haute et basse ne sont pas fixées par le texte, seule la distance de
 - Plus de 10 pages d'annexes : le jury d'histoire-géographie déclare alors le dossier hors norme ([rapport HG 2020](https://devenirenseignant.gouv.fr/media/7214/download)).
 - Un CV ajouté en première partie qui la fait passer à 3 pages rend le dossier irrecevable ; idem pour une page de garde absente ou d'une autre année ([vade-mecum HG](https://www.ac-reunion.fr/sites/ac_reunion/files/2025-07/vade-mecum-raep-hg-45508.pdf)).
 - Un nombre de pages ou d'annexes « bien supérieur » à l'autorisé a conduit un jury à éliminer systématiquement les dossiers concernés ([rapport CAPES interne](https://devenirenseignant.gouv.fr/media/9685/download)).
+- Une page de couverture non conforme ou incomplète a fait éliminer des dossiers ([rapport arabe 2026](https://www.devenirenseignant.gouv.fr/media/20561/download)).
+- Un avis du chef d'établissement ou un rapport d'inspection joint au dossier : document non autorisé, dossier hors norme, candidat éliminé ([rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download)).
 - Tout dossier déposé hors délai ou ne respectant pas les modalités fixées entraîne l'élimination ([calendrier 2027](https://www.devenirenseignant.gouv.fr/le-calendrier-des-concours-de-recrutement-d-enseignants-du-second-degre-de-la-session-2027-1562)).
 
 ## Première partie : le parcours (2 pages)
@@ -173,13 +175,14 @@ Pour la session 2027, le dossier se dépose en PDF dans l'espace candidat Cyclad
 - [ ] Fichier PDF nommé aux nom et prénom du candidat ([note de service, BO n° 36 de 2026](https://www.education.gouv.fr/bo/2026/Hebdo36/MENH2622420N)).
 - [ ] Dossier signé par le candidat : sans signature, le jury d'histoire-géographie le déclare hors norme ([rapport HG 2026](https://www.devenirenseignant.gouv.fr/media/20558/download)).
 - [ ] Attestation sur l'honneur de l'authenticité de toutes les informations ([conseils officiels RAEP](https://www.devenirenseignant.gouv.fr/conseils-pour-l-epreuve-de-reconnaissance-des-acquis-de-l-experience-professionnelle-raep-de-1124)).
+- [ ] Ni visa, ni cachet, ni avis du chef d'établissement : la signature du candidat remplace le visa ([rapport espagnol 2026](https://www.devenirenseignant.gouv.fr/media/20567/download)), et un avis joint rend le dossier hors norme ([rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download)).
 - [ ] Discipline de la séquence identique à celle choisie à l'inscription : 16 dossiers d'histoire-géographie ont été écartés en 2026 pour « erreur d'inscription » (rapport HG 2026).
 - [ ] Pagination vérifiée après export PDF : l'export ne doit pas faire déborder les 8 pages ni les 10 pages d'annexes (rapport HG 2026).
 - [ ] Dépôt avant l'échéance : tout dossier hors délai ou non conforme aux modalités entraîne l'élimination ([calendrier 2027](https://www.devenirenseignant.gouv.fr/le-calendrier-des-concours-de-recrutement-d-enseignants-du-second-degre-de-la-session-2027-1562)).
 
 Aucun double n'est envoyé au candidat : le fichier reste consultable dans Cyclades après le dépôt ([note de service 2027](https://www.education.gouv.fr/bo/2026/Hebdo36/MENH2622420N)). La correction est dématérialisée depuis la session 2023 (rapport HG 2026).
 
-**Point à vérifier sur la page de couverture 2027** : les pages officielles actuelles parlent d'une attestation sur l'honneur du candidat, alors que le texte de l'arrêté cité dans le [rapport arts plastiques 2026](https://www.devenirenseignant.gouv.fr/media/20876/download) prévoit une attestation de l'authenticité de la seconde partie par le chef d'établissement. Le formulaire Cyclades tranche : le produit doit suivre ce qu'il demande.
+**Visa du chef d'établissement : supprimé** (vérifié le 30 novembre 2026). Le visa et le cachet du chef d'établissement ne sont plus exigés : le candidat atteste sur l'honneur, par sa signature, l'authenticité des informations du dossier. « Depuis la session 2025, l'obligation du visa du chef d'établissement est remplacée par la signature du candidat » ([rapport espagnol 2026](https://www.devenirenseignant.gouv.fr/media/20567/download), p. 7). Le jury de SVT situe le changement à la session 2024 et déclare hors norme les dossiers contenant un avis du chef d'établissement ([rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download), p. 7 et 8). Les deux rapports divergent sur l'année, pas sur la règle de la session 2027. Le [rapport arts plastiques 2026](https://www.devenirenseignant.gouv.fr/media/20876/download) cite encore l'ancienne version de l'arrêté (attestation de la seconde partie par le chef d'établissement) : elle n'est plus en vigueur.
 
 ## Évaluation, notation et statistiques
 
@@ -240,7 +243,8 @@ Les jurys répètent chaque année les mêmes reproches : non-respect des normes
 | --- | --- | --- |
 | Dépasser 2 + 6 pages, police réduite ou marges modifiées pour gagner de la place | Dossier hors norme, non évalué | [Rapport HG 2026](https://www.devenirenseignant.gouv.fr/media/20558/download) ; [rapport arts plastiques 2026](https://www.devenirenseignant.gouv.fr/media/20876/download) |
 | Plus de 10 pages d'annexes, ou annexes servant à prolonger l'analyse | Hors norme ; annexes non lues au-delà de 10 pages | Rapport HG 2026 ; [rapport mathématiques 2026](https://www.devenirenseignant.gouv.fr/media/20992/download) |
-| Dossier non signé, page de garde absente, mal renseignée ou d'une autre année | Hors norme | Rapport HG 2026 ; rapport mathématiques 2026 |
+| Dossier non signé, page de garde absente, mal renseignée ou d'une autre année ; page de couverture non conforme ou incomplète | Hors norme, dossier éliminé | Rapport HG 2026 ; rapport mathématiques 2026 ; [rapport arabe 2026](https://www.devenirenseignant.gouv.fr/media/20561/download) |
+| Avis du chef d'établissement, rapport d'inspection ou autre document non autorisé joint | Hors norme, candidat éliminé | [Rapport SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download) |
 | Séquence dans une autre discipline que celle de l'inscription | Erreur d'inscription, dossier écarté (16 cas en HG 2026) | Rapport HG 2026 |
 | Sommaire, CV, lettres de recommandation, rapports d'inspection ou de visite-conseil | Inutiles, voire dossier écarté pour les lettres de recommandation | Rapport HG 2026 ; [rapport SES 2025](https://ses.ens-lyon.fr/fichiers/enseigner/rapport-de-jury-capes-interne-2025.pdf) |
 | Liens et QR codes vers des sites | Non consultés par le jury | Rapport mathématiques 2026 |
@@ -376,6 +380,9 @@ Toutes les sources sont officielles ou académiques ; celles du premier groupe o
 - [Statistiques des concours du CAPLP, session 2026](https://www.devenirenseignant.gouv.fr/les-donnees-statistiques-des-concours-du-caplp-de-la-session-2026-1685)
 - [Rapport de jury CAPES interne et CAER histoire-géographie 2026](https://www.devenirenseignant.gouv.fr/media/20558/download)
 - [Rapport de jury CAPES interne et CAER arts plastiques 2026](https://www.devenirenseignant.gouv.fr/media/20876/download)
+- [Rapport de jury CAPES interne et CAER espagnol 2026](https://www.devenirenseignant.gouv.fr/media/20567/download)
+- [Rapport de jury CAPES interne et CAER SVT 2026](https://www.devenirenseignant.gouv.fr/media/21111/download)
+- [Rapport de jury CAPES interne arabe 2026](https://www.devenirenseignant.gouv.fr/media/20561/download)
 - [Rapport de jury CAPES interne et CAER mathématiques 2026](https://www.devenirenseignant.gouv.fr/media/20992/download)
 - [Rapport de jury CAPES interne et CAER lettres modernes et classiques 2026](https://www.devenirenseignant.gouv.fr/media/21286/download)
 - [Rapport de jury CAPES interne et CAER SES 2025](https://ses.ens-lyon.fr/fichiers/enseigner/rapport-de-jury-capes-interne-2025.pdf)
