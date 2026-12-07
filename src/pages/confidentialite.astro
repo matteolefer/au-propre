@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AdresseEmail from '../components/pages/AdresseEmail.astro';
 import ValeurSite from '../components/pages/ValeurSite.astro';
+import { questionnaireRenseigne } from '../components/questionnaire/lien';
 import { inscriptionActive, PAGES_DU_SITE, SITE, statistiquesActives } from '../content/site';
 import '../styles/pages.css';
 
@@ -9,6 +10,8 @@ const page = PAGES_DU_SITE.confidentialite;
 const inscription = inscriptionActive();
 // Section affichée seulement quand la balise de statistiques est réellement ajoutée aux pages.
 const statistiques = statistiquesActives();
+// Section affichée dès que l'adresse du questionnaire est renseignée, et après sa fermeture : les réponses restent conservées.
+const questionnaire = questionnaireRenseigne(SITE.questionnaire.url);
 ---
 
 <Base titre={page.titre} description={page.description} chemin={page.chemin}>
@@ -18,7 +21,7 @@ const statistiques = statistiquesActives();
       Votre dossier est analysé dans votre navigateur et n’est jamais envoyé. Cette page dit ce que le site
       traite, où, et ce qu’il ne collecte jamais.
     </p>
-    <p class="p-maj">Mise à jour le 15&nbsp;novembre 2026.</p>
+    <p class="p-maj">Mise à jour le 7&nbsp;décembre 2026.</p>
 
     <section class="p-section" aria-labelledby="dossier">
       <h2 id="dossier">Votre dossier</h2>
@@ -187,6 +190,62 @@ const statistiques = statistiquesActives();
                 sur un lien de l’un de nos e-mails, par exemple&nbsp;; la simple ouverture d’un e-mail ne compte pas.
                 C’est la durée prévue par le{' '}
                 <a href={SITE.inscription.conservationSource.url}>{SITE.inscription.conservationSource.libelle}</a>.
+              </dd>
+              <dt>Désinscription</dt>
+              <dd>En un clic, par le lien présent dans chaque e-mail.</dd>
+            </dl>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      questionnaire && (
+        <section class="p-section" aria-labelledby="questionnaire">
+          <h2 id="questionnaire">Questionnaire</h2>
+          <div class="p-prose">
+            <p>
+              Le questionnaire sur vos besoins pour l’oral est hébergé par {SITE.questionnaire.service}&nbsp;: la page
+              du questionnaire sur notre site mène à son formulaire par un simple lien. Répondre est facultatif.
+            </p>
+            <dl>
+              <dt>Ce qui est collecté</dt>
+              <dd>
+                Vos réponses, la page d’où vous venez («&nbsp;accueil&nbsp;» ou «&nbsp;rapport&nbsp;», par exemple)
+                et, si vous la donnez, votre adresse e-mail, rattachée à vos réponses. L’adresse n’est demandée que
+                si vous voulez le code de réduction et le guide de l’oral.
+              </dd>
+              <dt>Finalités</dt>
+              <dd>
+                Connaître vos besoins, afin de concevoir nos outils de préparation à l’oral. Si vous avez donné votre adresse pour
+                cela&nbsp;: vous envoyer le code de réduction et le guide de l’oral. Si vous l’avez accepté, vous
+                écrire à la sortie de chaque nouvel outil d’{SITE.nom}, gratuit ou payant&nbsp;: un e-mail par
+                nouvel outil, pas de lettre régulière.
+              </dd>
+              <dt>Base légale</dt>
+              <dd>
+                Votre consentement&nbsp;: en envoyant vos réponses et, pour chaque sorte d’e-mail, en cochant sa
+                case. Les deux cases sont distinctes et jamais cochées d’avance. Vous pouvez retirer votre
+                consentement à tout moment.
+              </dd>
+              <dt>Prestataires</dt>
+              <dd>
+                {SITE.questionnaire.service}, société belge, collecte les réponses pour notre compte. Selon{' '}
+                {SITE.questionnaire.service}, les données des formulaires sont chiffrées et stockées en Europe (<a
+                  href={SITE.questionnaire.rgpdUrl}>page de {SITE.questionnaire.service} sur le RGPD</a
+                >). Les e-mails partent de {SITE.inscription.service}&nbsp;: nous lui transmettons les adresses et
+                vos choix, et il les traite selon <a href={SITE.inscription.politiqueUrl}
+                  >sa politique de confidentialité</a
+                >.
+              </dd>
+              <dt>Aucun lien avec votre dossier</dt>
+              <dd>Rien de votre fichier ni de votre rapport n’est transmis à {SITE.questionnaire.service}.</dd>
+              <dt>Conservation</dt>
+              <dd>
+                Jusqu’à votre désinscription, et au plus 3&nbsp;ans après votre dernier contact actif, comme pour
+                l’inscription par e-mail (<a href={SITE.inscription.conservationSource.url}
+                  >{SITE.inscription.conservationSource.libelle}</a
+                >).
               </dd>
               <dt>Désinscription</dt>
               <dd>En un clic, par le lien présent dans chaque e-mail.</dd>

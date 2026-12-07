@@ -52,6 +52,7 @@ src/
                               /capet-interne/, /caer/, /cpe-interne/
     confidentialite.astro
     mentions-legales.astro
+    questionnaire.astro       page d'entrée du questionnaire sur l'oral (Tally), non indexée
     404.astro
     sitemap.xml.ts, robots.txt.ts
   components/                 composants d'interface (Astro et React)
@@ -68,8 +69,9 @@ src/
     rules.fr.ts               libellés, explications, « comment corriger », sources :
                               tous les textes des règles en un seul endroit
     site.ts                   identité du site : nom, adresse, éditeur, hébergeur,
-                              formulaire d'inscription, pages publiques
+                              formulaire d'inscription, questionnaire, pages publiques
     pages-concours.fr.ts      textes et sources des pages par concours
+    questionnaire.fr.ts       textes de la page et des encarts du questionnaire
 tests/
   fixtures/                   PDF réels exportés depuis Word ou LibreOffice
   rules/*.test.ts
@@ -153,4 +155,6 @@ interface ZoneEnFaute { page: number; x: number; y: number; largeur: number; hau
 
 Paiement, comptes utilisateurs, appel à une IA, stockage côté serveur, éditeur de texte intégré. Ne pas les préparer « au cas où » : la V1 doit rester simple.
 
-Seule exception : l'inscription facultative par e-mail (SPEC §4.5), dans le rapport (après le résumé et à la fin), proposée une fois par visite par un bandeau, et en version compacte sur la page des règles. Elle propose un rappel avant la clôture et, en option, les nouveautés. C'est un formulaire natif dans la page, à un seul champ (l'envoi vaut consentement), envoyé directement à Brevo au clic sur son bouton seulement, sans iframe ni script de Brevo, sans cookie ni référent. Le site ne stocke rien et l'e-mail n'est jamais lié au dossier.
+Deux exceptions. La première : l'inscription facultative par e-mail (SPEC §4.5), dans le rapport (après le résumé et à la fin), proposée une fois par visite par un bandeau, et en version compacte sur la page des règles. Elle propose un rappel avant la clôture et, en option, les nouveautés. C'est un formulaire natif dans la page, à un seul champ (l'envoi vaut consentement), envoyé directement à Brevo au clic sur son bouton seulement, sans iframe ni script de Brevo, sans cookie ni référent. Le site ne stocke rien et l'e-mail n'est jamais lié au dossier.
+
+La seconde (7 décembre 2026) : le questionnaire sur les besoins pour l'oral, hébergé par Tally (SPEC §9). Le site n'y mène que par un lien : la page `/questionnaire/` (non indexée, hors du sitemap), un encart sur l'accueil et un dans le rapport (nouvel onglet). Ni script, ni iframe, ni cookie de Tally ; seule la provenance du lien part, dans le champ caché `source`. Il se ferme seul à `SITE.questionnaire.finLe`. Tally collecte ; les e-mails (code de réduction, guide de l'oral, nouveautés si la personne l'a accepté) partent de Brevo, après import des adresses.

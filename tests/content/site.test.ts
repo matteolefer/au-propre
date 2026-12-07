@@ -48,11 +48,11 @@ describe('identité du site (src/content/site.ts)', () => {
     expect(SITE.hebergeur.source.url).toBe('https://www.cloudflare.com/policies/privacy/');
   });
 
-  it('mentions légales en noindex ; les autres pages publiques sont indexées', () => {
+  it('mentions légales et questionnaire en noindex ; les autres pages publiques sont indexées', () => {
     const nonIndexees = Object.values(PAGES_DU_SITE)
       .filter((page) => !estIndexee(page))
       .map((page) => page.chemin);
-    expect(nonIndexees).toEqual(['/mentions-legales/']);
+    expect(nonIndexees).toEqual(['/mentions-legales/', '/questionnaire/']);
   });
 
   it('statistiques actives seulement avec un jeton de balise valide', () => {

@@ -1,10 +1,10 @@
 # Avancement — Au propre
 
-Mis à jour le 15 novembre 2026. Objectif : V1 en ligne sous 48 heures (prévue vers le 10 novembre 2026), dépôt des dossiers au plus tard le 3 décembre 2026 à 23 h 59.
+Mis à jour le 7 décembre 2026. Objectif : V1 en ligne sous 48 heures (prévue vers le 10 novembre 2026), dépôt des dossiers au plus tard le 3 décembre 2026 à 23 h 59.
 
-**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le site est en ligne depuis le 11 novembre. Ce qui reste à faire à la main est dans la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page, à un seul champ et deux choix, « Rappel et nouveautés » ou « Rappel seul » (15 novembre, en ligne depuis le 30 novembre). Le 30 novembre : vidéo corrigée (plus de visa du chef d'établissement, qui n'est plus exigé) et Web Analytics passé en balise manuelle par l'éditeur ; toutes les vérifications en production passent.
+**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le site est en ligne depuis le 11 novembre. Ce qui reste à faire à la main est dans la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page, à un seul champ et deux choix, « Rappel et nouveautés » ou « Rappel seul » (15 novembre, en ligne depuis le 30 novembre). Le 30 novembre : vidéo corrigée (plus de visa du chef d'établissement, qui n'est plus exigé) et Web Analytics passé en balise manuelle par l'éditeur ; toutes les vérifications en production passent. Le 7 décembre : questionnaire sur les besoins pour l'oral (Tally), avec la page `/questionnaire/` et un encart sur l'accueil et dans le rapport.
 
-**Tests** : 572 tests Vitest, 309 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
+**Tests** : 585 tests Vitest, 348 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
 
 ## Étape 1 : terminée
 
@@ -827,6 +827,60 @@ Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef
 - **Vidéo** : la carte « Ni visa ni cachet » devient « Page de couverture incomplète ou non signée » : « page de couverture non conforme ou incomplète » ([rapport arabe 2026](https://www.devenirenseignant.gouv.fr/media/20561/download), p. 7) ; sans signature, le dossier est hors norme ([rapport HG 2026](https://www.devenirenseignant.gouv.fr/media/20558/download), p. 28). Sous les cartes, « Motifs cités par les jurys, session 2026 » au lieu de « sessions 2023 à 2025 » : les trois autres motifs sont aussi dans le rapport HG 2026 (p. 29 et 31). En carré, les deux motifs les plus longs passent sur toute la largeur, chacun sur une ligne. Rendu relancé.
 - **Synthèse des règles** (`docs/Dossier RAEP – … règles officielles,.md`) : le point à vérifier sur l'attestation du chef d'établissement est tranché. Le rapport arts plastiques 2026 cite une version de l'arrêté qui n'est plus en vigueur.
 
+## Questionnaire sur l'oral : terminé
+
+Demandé le 7 décembre 2026, plan validé. Le questionnaire, hébergé par Tally (https://tally.so/r/Vp0MQv), recueille les besoins des candidats pour l'oral. Le site n'y mène que par un lien, sans script, iframe ni cookie de Tally. CLAUDE.md (« Hors périmètre V1 », seconde exception ; architecture) et SPEC §9 mis à jour.
+
+**Configuration** (`SITE.questionnaire`, `src/content/site.ts`)
+
+- `url` (Tally) et `finLe` (31 janvier 2027 à 23 h 59, heure de Paris), le nom du service et la page de Tally sur le RGPD.
+- Adresse vide ou date de fin atteinte : la page dit « Le questionnaire est fermé. Merci à tous ! » et les encarts disparaissent. Comme pour `SESSION.rappel`, la variante visible est celle de la date de construction, puis un script corrige selon l'heure de l'ordinateur, sans nouveau déploiement.
+- `src/components/questionnaire/lien.ts`, module sans dépendance partagé par la page, les encarts et les scripts : `questionnaireRenseigne`, `questionnaireOuvert` (date illisible : fermé), `sourceValide`, `lienQuestionnaire`.
+
+**Page `/questionnaire/`** (`src/pages/questionnaire.astro`, textes dans `src/content/questionnaire.fr.ts`)
+
+- Dans `PAGES_DU_SITE` avec `indexer: false` : `noindex`, sans adresse canonique, hors du sitemap. Elle entre ainsi dans les tests qui parcourent toutes les pages, dont « aucun Set-Cookie » en production.
+- Titre « Vos besoins pour l’oral (questionnaire de 3 minutes) », trois puces (20 px), bouton-lien « Répondre au questionnaire », mention « Questionnaire hébergé par Tally. Au propre est indépendant, non affilié au ministère. » et lien vers `/confidentialite/#questionnaire`.
+- **Source** : le HTML porte `?source=site`, donc le lien fonctionne sans JavaScript. Le script, livré depuis le site, y reporte le paramètre `?src=` de la page s'il est valide (lettres, chiffres et tiret, 20 caractères au plus) ; sinon `source=site`. Le formulaire Tally a bien un champ caché `source` (vérifié le 7 décembre).
+- Lien dans le même onglet, avec `rel="noreferrer"` : Tally ne reçoit pas l'adresse de la page. La politique de sécurité ne change pas (un lien n'y est pas soumis).
+
+**Encarts** (texte : « 3 minutes pour nous dire ce qui vous aiderait à l’oral : −15 % au lancement de nos outils payants. », la phrase est le lien)
+
+- **Accueil** (`src/components/accueil/Questionnaire.astro`) : carte blanche entre l'exemple de rapport et le chiffre sourcé, vers `/questionnaire/?src=accueil`, avec un petit script du site qui la masque après la date de fin. L'accueil charge désormais ce script. Le script se place entre deux sections : l'écart entre sections passe du sélecteur `+` à `~` (`accueil.css`), sans changement visible.
+- **Rapport** (`EncartQuestionnaire.tsx`) : juste après l'encart d'inscription du haut, vers `/questionnaire/?src=rapport`. Il s'ouvre **dans un nouvel onglet**, annoncé aux lecteurs d'écran : le rapport n'existe que dans l'onglet. Il suit l'heure de l'ordinateur et ne s'imprime pas.
+
+**Politique de confidentialité** : section « Questionnaire », affichée tant que l'adresse est renseignée, y compris après la fermeture (les réponses restent conservées). Mise à jour datée du 7 décembre 2026.
+
+- Ce qui est collecté : les réponses, la provenance du lien et, si la personne la donne, l'adresse e-mail, rattachée aux réponses ; l'adresse n'est demandée que pour le code de réduction et le guide.
+- Finalités : connaître les besoins ; code de réduction et guide de l'oral ; si la personne l'a accepté, un e-mail par nouvel outil, gratuit ou payant.
+- Base légale : le consentement, par l'envoi puis par chacune des deux cases, distinctes et jamais cochées d'avance.
+- Prestataires : Tally, société belge, collecte pour notre compte ; selon Tally, les données des formulaires sont chiffrées et stockées en Europe ([page RGPD de Tally](https://tally.so/help/gdpr), relue le 7 décembre 2026). Les e-mails partent de Brevo, après import des adresses et des choix.
+- Rien du dossier ni du rapport n'est transmis à Tally. Conservation : jusqu'à la désinscription, au plus 3 ans après le dernier contact actif (référentiel de la CNIL déjà cité).
+
+**Tests**
+
+- Vitest (`tests/content/questionnaire.test.ts`, 12 tests) :
+  - configuration ;
+  - période d'ouverture : juste avant et à la seconde de la fin, adresse vide, en http ou date illisible ;
+  - source : `src=fb` donne `source=fb`, sans `src` `source=site`, `src` invalides ignorés (vide, 21 caractères, `!`, espace, `_`, accent, `&`, `<script>`) ;
+  - textes et typographie ;
+  - encart du rapport présent, puis absent après la fin ou avec une adresse vide.
+  
+  Pages en `noindex` : mentions légales et questionnaire (`site.test.ts`).
+- Playwright (`tests/e2e/questionnaire.spec.ts`, 10 tests par projet, soit 30) :
+  - la page : puces, lien `source=site`, sans iframe ni script de Tally ;
+  - `noindex` et absence du sitemap ;
+  - la source et les `src` invalides ;
+  - le lien sans JavaScript ;
+  - l'encart de l'accueil, à sa place, qui mène à la page avec `source=accueil` ;
+  - l'encart du rapport : nouvel onglet, rapport conservé, pas imprimé ;
+  - avec une horloge fixée à la fin : page fermée, encarts absents de l'accueil et du rapport ;
+  - la section de la politique de confidentialité.
+  
+  Autres tests : ordre des blocs du rapport (`inscription.spec.ts`), échelle de la page (`echelle.spec.ts`), requêtes de la page (`reseau.spec.ts`). Les tests de toutes les pages (`pages.spec.ts`, `securite.spec.ts`, production) la couvrent d'eux-mêmes.
+- **Adresse vide** : un autre build est nécessaire. Le cas a été vérifié une fois sur un build temporaire, `url: ''` : la page ne montre que « fermé », sans lien vers Tally ; il n'y a ni encart sur l'accueil, ni section dans la politique de confidentialité.
+- `npm run verifier:livraison` : aucun défaut.
+
 ## Décisions prises
 
 | Date | Décision | Raison |
@@ -921,6 +975,10 @@ Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef
 | 15/11/2026 | La touche Entrée ne vaut pas choix quand il y en a deux | Le consentement aux nouveautés doit venir d'un clic sur ce choix précis |
 | 30/11/2026 | Vidéo : « Page de couverture incomplète ou non signée » remplace « Ni visa ni cachet » ; mention « session 2026 » (demandé) | Le visa n'est plus exigé (rapports espagnol et SVT 2026) ; les quatre motifs sont vérifiés dans les rapports 2026 |
 | 30/11/2026 | R16 : « avis du chef d'établissement » ajouté après le 3 décembre, en avertissement, source SVT 2026 (demandé) | Aucune nouvelle règle d'ici le dépôt ; un seul rapport le classe hors norme |
+| 07/12/2026 | Questionnaire sur l'oral hébergé par Tally, atteint par un simple lien ; seconde exception de « Hors périmètre V1 » (CLAUDE.md, SPEC §9) (demandé) | Recueillir les besoins pour l'oral sans script, iframe ni cookie tiers sur le site |
+| 07/12/2026 | Deux cases distinctes dans Tally, jamais cochées d'avance : code et guide (adresse alors obligatoire) ; e-mails des nouveaux outils, facultatifs (réglé par l'éditeur) | Même exigence que pour l'inscription (15/11) : un consentement à la prospection libre et spécifique, distinct de l'avantage proposé |
+| 07/12/2026 | Tally collecte seulement ; tous les e-mails partent de Brevo, après import des adresses en CSV ; la politique ne cite que des faits sourcés | Un seul service d'envoi, déjà décrit dans la politique |
+| 07/12/2026 | Encart du rapport ouvert dans un nouvel onglet | Le rapport n'existe que dans l'onglet : le quitter le ferait perdre |
 
 **Couleurs ajustées** (30/10). *En partie remplacé le 31/10 : le bleu de DESIGN.md (`#0075de`, `#005fb8`, `#e6f3fe`) a laissé la place au bleu encre `#1E4A9A` et à sa teinte `#E8EEF8`, et le fond `#f6f5f4` au papier `#FBFAF7` (voir « Identité visuelle » et « Un site plus chaleureux »). Le texte secondaire `#615d59` et les couleurs d'état restent en vigueur.*
 
@@ -951,6 +1009,9 @@ Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef
 - RGPD, article 13 : il demande « l'identité et les coordonnées du responsable du traitement » dès qu'il y a collecte (e-mails de contact, inscription). L'anonymat de la LCEN couvre les mentions légales, pas forcément cette obligation. Consigne suivie : aucun nom sur le site. À faire vérifier en cas de doute.
 
 **Non bloquant**
+
+- **Questionnaire, durée de conservation des réponses sans e-mail** : la politique donne « jusqu’à la désinscription, au plus 3 ans après le dernier contact actif », comme demandé. Cette durée suppose une adresse. Pour les réponses envoyées sans e-mail, aucune durée n'est fixée ; à décider (par exemple, suppression après l'analyse, ou au plus 3 ans).
+- **Questionnaire, notifications de Tally** : d'après la page RGPD de Tally, les réponses ne sortent de l'Europe que si une option est activée, dont les notifications de nouvelles réponses par e-mail (SendGrid, États-Unis). La politique dit « stockées en Europe » : garder ces notifications désactivées, ou compléter la politique.
 
 - Brevo, envoi depuis la page : le point `?isAjax=1` et sa réponse JSON ne sont pas documentés par Brevo (repris du script de son code d'intégration). Si Brevo les change, l'encart affiche « L’inscription n’a pas pu être enregistrée » : le test de production de la pré-requête CORS alerte sur une partie de ce risque, la vraie inscription de `docs/LANCEMENT.md` sur le reste.
 - Brevo : lieu d'hébergement des données non vérifié (sa politique est une page en JavaScript, illisible par l'outil) ; la page ne dit que « société française ». Le mentionner seulement avec une source.
@@ -991,3 +1052,4 @@ Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef
 5. Vidéo de promotion : workflow relancé le 30 novembre après la correction du visa ; l'artefact `video-au-propre` (conservé 30 jours) est à récupérer dans l'onglet Actions.
 6. Après le lancement : campagne de rappel du 1er décembre à 18 h (le site cesse seul de proposer le rappel), guide de l'oral en janvier, renouvellement du jeton avant le 30 juin 2027.
 7. Après le déploiement de l'inscription simplifiée : deux vraies inscriptions par l'éditeur (`docs/LANCEMENT.md`, « E-mails »), puis `npm run test:prod`.
+8. Questionnaire : après le déploiement, `npm run test:prod`, puis une réponse d'essai depuis `/questionnaire/?src=essai` pour voir `source=essai` dans Tally ; import CSV des adresses dans Brevo ; trancher les deux points « Questionnaire » des points en suspens. Le questionnaire se ferme seul le 31 janvier 2027 à 23 h 59.

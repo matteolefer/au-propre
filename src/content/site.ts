@@ -89,6 +89,23 @@ export const SITE = {
     },
   },
   /**
+   * Questionnaire sur les besoins pour l'oral, hébergé par Tally : le site n'y mène
+   * que par un lien, sans script, iframe ni cookie. URL vide ou `finLe` passée :
+   * la page /questionnaire/ dit qu'il est fermé et les encarts disparaissent.
+   * Tally collecte les réponses ; les e-mails partent de Brevo, après import des adresses.
+   */
+  questionnaire: {
+    url: 'https://tally.so/r/Vp0MQv' as string,
+    /** Heure de Paris. */
+    finLe: '2027-01-31T23:59:00+01:00',
+    service: 'Tally',
+    /**
+     * Page de Tally sur le RGPD, relue le 7 décembre 2026 : société belge, données des
+     * formulaires stockées en Europe, Tally sous-traitant du créateur du formulaire.
+     */
+    rgpdUrl: 'https://tally.so/help/gdpr',
+  },
+  /**
    * Raison sociale, adresse et téléphone repris de la politique de
    * confidentialité de Cloudflare (version du 4 novembre 2025, relue le
    * 1er novembre 2026).
@@ -177,6 +194,14 @@ export const PAGES_DU_SITE = {
     description: `Éditeur, hébergement et conditions d’utilisation de ${SITE.nom}, outil indépendant de vérification du dossier RAEP.`,
     indexer: false,
   },
+  // Page d'entrée du questionnaire, partagée par lien (?src=) : hors du sitemap.
+  questionnaire: {
+    chemin: '/questionnaire/',
+    titre: 'Vos besoins pour l’oral (questionnaire de 3 minutes)',
+    description:
+      '10 questions, presque tout en clics, pour nous dire ce qui vous aiderait à préparer l’oral des concours internes.',
+    indexer: false,
+  },
 } as const satisfies Record<string, PageDuSite>;
 
 /** Titre affiché dans l'onglet : « Titre – Au propre », sauf pour l'accueil qui commence par le nom. */
@@ -198,7 +223,7 @@ export function texteRobots(): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${urlAbsolue('/sitemap.xml')}\n`;
 }
 
-/** Faux pour une page en `noindex` (mentions légales) : ni adresse canonique, ni sitemap. */
+/** Faux pour une page en `noindex` (mentions légales, questionnaire) : ni adresse canonique, ni sitemap. */
 export function estIndexee(page: PageDuSite): boolean {
   return page.indexer !== false;
 }

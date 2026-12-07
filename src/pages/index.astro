@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/accueil/Hero.astro';
+import Questionnaire from '../components/accueil/Questionnaire.astro';
 import SuiteAccueil from '../components/accueil/SuiteAccueil.astro';
 import { PAGES_DU_SITE } from '../content/site';
 import '../styles/verificateur.css';
@@ -12,6 +13,7 @@ const page = PAGES_DU_SITE.accueil;
 <Base titre={page.titre} description={page.description} chemin={page.chemin}>
   <div class="accueil">
     <Hero />
+    <Questionnaire />
     <SuiteAccueil />
   </div>
 </Base>

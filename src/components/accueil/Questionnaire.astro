@@ -1,0 +1,36 @@
+---
+/**
+ * Encart du questionnaire sur l'oral, sous l'exemple de rapport : une phrase en lien
+ * vers /questionnaire/?src=accueil. Absent si l'adresse est vide ou la date de fin
+ * passée à la construction ; ensuite, le script le masque selon l'heure de
+ * l'ordinateur, sans nouveau déploiement (même logique que SESSION.rappel).
+ */
+import { questionnaireOuvert } from '../questionnaire/lien';
+import { cheminQuestionnaire, QUESTIONNAIRE } from '../../content/questionnaire.fr';
+import { SITE } from '../../content/site';
+
+const { url, finLe } = SITE.questionnaire;
+---
+
+{
+  questionnaireOuvert(url, finLe) && (
+    <aside
+      class="accueil-section accueil-colonne accueil-questionnaire"
+      aria-label={QUESTIONNAIRE.nom}
+      data-questionnaire={url}
+      data-fin-le={finLe}
+    >
+      <p>
+        <a href={cheminQuestionnaire('accueil')}>{QUESTIONNAIRE.encart}</a>
+      </p>
+    </aside>
+  )
+}
+
+<script>
+  import { questionnaireOuvert } from '../questionnaire/lien';
+
+  for (const encart of document.querySelectorAll<HTMLElement>('.accueil-questionnaire[data-questionnaire]')) {
+    encart.hidden = !questionnaireOuvert(encart.dataset['questionnaire'] ?? '', encart.dataset['finLe'] ?? '');
+  }
+</script>

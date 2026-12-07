@@ -1,0 +1,65 @@
+---
+/**
+ * Page d'entrée du questionnaire sur l'oral, hébergé par Tally : le site n'y mène
+ * que par un lien, sans script tiers, iframe ni cookie. Non indexée, hors du sitemap.
+ *
+ * Le lien porte « source=site » dans le HTML : il fonctionne sans JavaScript. Le
+ * script, livré depuis le site, y reporte le paramètre ?src= de la page s'il est
+ * valide (champ caché « source » de Tally). Comme pour SESSION.rappel, les deux
+ * variantes, ouverte et fermée, sont dans la page : la visible est celle de la date
+ * de construction, puis le script corrige selon l'heure de l'ordinateur.
+ * Adresse vide : seule la variante fermée existe.
+ */
+import Base from '../layouts/Base.astro';
+import { lienQuestionnaire, questionnaireOuvert, questionnaireRenseigne } from '../components/questionnaire/lien';
+import { QUESTIONNAIRE } from '../content/questionnaire.fr';
+import { PAGES_DU_SITE, SITE } from '../content/site';
+import '../styles/pages.css';
+
+const page = PAGES_DU_SITE.questionnaire;
+const { url, finLe } = SITE.questionnaire;
+const renseigne = questionnaireRenseigne(url);
+const ouvert = questionnaireOuvert(url, finLe);
+---
+
+<Base titre={page.titre} description={page.description} chemin={page.chemin} indexer={false}>
+  <div class="p-page p-page--document" data-questionnaire={renseigne ? url : undefined} data-fin-le={finLe}>
+    <h1 class="p-titre">{page.titre}</h1>
+    {
+      renseigne && (
+        <div class="p-questionnaire" data-variante="ouvert" hidden={!ouvert}>
+          <ul class="p-prose p-questionnaire__puces">
+            {QUESTIONNAIRE.puces.map((puce) => (
+              <li>{puce}</li>
+            ))}
+          </ul>
+          <div class="p-actions">
+            <a class="v-bouton v-bouton--principal" href={lienQuestionnaire(url)} rel="noreferrer" data-lien-questionnaire>
+              {QUESTIONNAIRE.bouton}
+            </a>
+          </div>
+          <p class="p-aide p-questionnaire__mention">
+            {QUESTIONNAIRE.mention}{' '}
+            <a href={`${PAGES_DU_SITE.confidentialite.chemin}#questionnaire`}>{QUESTIONNAIRE.confidentialite}</a>
+          </p>
+        </div>
+      )
+    }
+    <p class="p-chapo" data-variante="ferme" hidden={ouvert}>{QUESTIONNAIRE.ferme}</p>
+  </div>
+
+  <script>
+    import { lienQuestionnaire, questionnaireOuvert } from '../components/questionnaire/lien';
+
+    const bloc = document.querySelector<HTMLElement>('[data-questionnaire]');
+    if (bloc) {
+      const url = bloc.dataset['questionnaire'] ?? '';
+      const ouvert = questionnaireOuvert(url, bloc.dataset['finLe'] ?? '');
+      for (const variante of bloc.querySelectorAll<HTMLElement>('[data-variante]')) {
+        variante.hidden = (variante.dataset['variante'] === 'ouvert') !== ouvert;
+      }
+      const lien = bloc.querySelector<HTMLAnchorElement>('[data-lien-questionnaire]');
+      if (lien && ouvert) lien.href = lienQuestionnaire(url, new URLSearchParams(window.location.search).get('src'));
+    }
+  </script>
+</Base>

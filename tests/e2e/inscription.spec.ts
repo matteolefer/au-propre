@@ -188,7 +188,9 @@ test('encart mis en évidence juste après le résumé, l’autre encart à la f
   );
   const resume = blocs.findIndex((classe) => classe.includes('v-resume'));
   expect(blocs[resume + 1]).toContain('v-inscription--haut');
-  expect(blocs[resume + 2]).toContain('v-groupe');
+  // Puis le lien vers le questionnaire sur l'oral (tests/e2e/questionnaire.spec.ts).
+  expect(blocs[resume + 2]).toContain('v-questionnaire');
+  expect(blocs[resume + 3]).toContain('v-groupe');
   expect(blocs.at(-2)).toContain('v-checklist');
   expect(blocs.at(-1)).toContain('v-inscription--bas');
 

@@ -79,6 +79,11 @@ for (const chemin of ['/regles/', '/confidentialite/', '/mentions-legales/', '/c
   });
 }
 
+test('questionnaire : échelle de l’accueil, colonne de 680 px', async ({ page, isMobile }) => {
+  await page.goto('/questionnaire/');
+  await verifierEchelle(page, isMobile, '.p-page');
+});
+
 test('404 : échelle de l’accueil', async ({ page, isMobile }) => {
   await page.goto('/nexiste-pas/');
   await verifierEchelle(page, isMobile, '.p-page');

@@ -858,6 +858,18 @@ h2.v-message__titre {
   margin-top: var(--ecart-sections);
 }
 
+/* --- Questionnaire sur l'oral : une phrase en lien, sous l'inscription du haut ---- */
+
+.v-questionnaire {
+  margin-top: var(--spacing-16);
+}
+
+.v-questionnaire__texte {
+  max-width: var(--measure);
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
 /*
  * Bandeau de rappel : fixé en bas, non modal. Au plus 40 % de la partie visible de
  * l'écran, clavier ouvert compris (PanneauRappel.tsx suit visualViewport), puis il

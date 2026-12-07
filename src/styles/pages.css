@@ -186,6 +186,18 @@ ul.p-prose {
   margin-top: var(--spacing-4);
 }
 
+/* --- Questionnaire --------------------------------------------------------------- */
+
+.p-questionnaire .p-questionnaire__puces {
+  margin-top: var(--spacing-24);
+  font-size: var(--echelle-accroche);
+  line-height: 1.5;
+}
+
+.p-questionnaire .p-questionnaire__mention {
+  margin-top: var(--spacing-16);
+}
+
 /* --- Règles -------------------------------------------------------------------- */
 
 .p-tableau {

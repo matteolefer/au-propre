@@ -1,7 +1,7 @@
 /**
  * Étape 3 : le rapport, imprimable. Résumé, inscription facultative mise en évidence
- * (et le bandeau de rappel, la première fois), groupes de contrôles, checklist, puis
- * l'inscription de nouveau.
+ * (et le bandeau de rappel, la première fois), lien vers le questionnaire sur l'oral,
+ * groupes de contrôles, checklist, puis l'inscription de nouveau.
  */
 import { ORDRE_GROUPES, type Rapport as RapportType } from '../../checker/report';
 import type { Source } from '../../checker/types';
@@ -10,6 +10,7 @@ import { dateEtHeure, PARAMETRES, poidsFichier, RAPPORT, textesInscription } fro
 import { rappelEnvoye } from '../../content/session';
 import { inscriptionActive } from '../../content/site';
 import { Checklist } from './Checklist';
+import { EncartQuestionnaire } from './EncartQuestionnaire';
 import { Inscription } from './Inscription';
 import { PanneauRappel } from './PanneauRappel';
 import { CompteursRapport, GroupeRapport } from './PartiesRapport';
@@ -120,6 +121,8 @@ export function Rapport(props: Proprietes) {
       )}
 
       {inscription && encart('haut')}
+
+      <EncartQuestionnaire />
 
       {ORDRE_GROUPES.map((cle) =>
         cle === 'informations' && rapport.groupes[cle].length === 0 ? null : (

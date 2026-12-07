@@ -65,7 +65,7 @@ test('pages de contenu : seule requête vers un autre site, la balise de statist
   page.on('request', (requete) => requetes.push(requete));
   // La balise de Cloudflare est servie vide : le test ne dépend pas du réseau et n'envoie rien.
   await page.route(SITE.statistiques.script, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
-  for (const chemin of ['/', '/regles/', '/caer/', '/confidentialite/', '/mentions-legales/', '/page-inexistante/']) {
+  for (const chemin of ['/', '/regles/', '/caer/', '/confidentialite/', '/mentions-legales/', '/questionnaire/', '/page-inexistante/']) {
     await page.goto(chemin);
     await page.waitForLoadState('networkidle');
     const balise = page.locator(`script[src="${SITE.statistiques.script}"]`);
@@ -82,7 +82,7 @@ test('pages de contenu : seule requête vers un autre site, la balise de statist
     expect(new URL(requete.url()).origin, requete.url()).toBe(origine);
   }
   // Le seul script venu d'un autre site est la balise de statistiques ; les autres sont
-  // ceux du site (formulaire d'inscription de la page des règles).
+  // ceux du site (formulaire d'inscription de la page des règles, questionnaire).
   const scripts = requetes.filter((r) => r.resourceType() === 'script').map((r) => r.url());
   const scriptsAilleurs = scripts.filter((url) => new URL(url).origin !== origine);
   expect(new Set(scriptsAilleurs)).toEqual(new Set(statistiquesActives() ? [SITE.statistiques.script] : []));
