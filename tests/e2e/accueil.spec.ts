@@ -45,13 +45,20 @@ test('titre de 6 à 9 mots, 64 px au plus ; accroche de 2 lignes au plus sur ord
   if (!isMobile) expect(Math.round(hauteur / interligne)).toBeLessThanOrEqual(2);
 });
 
-test('sous le bouton : la date limite, la gratuité et la confidentialité', async ({ page }) => {
+test('sous le bouton : les dossiers 2027 déposés et le questionnaire, la gratuité et la confidentialité', async ({ page }) => {
+  // Questionnaire ouvert jusqu'au 31 janvier 2027 à 23 h 59 ; après, voir tests/e2e/questionnaire.spec.ts.
+  await page.clock.setFixedTime(new Date('2027-01-31T23:58:59+01:00'));
+  await page.goto('/');
   const bouton = page.locator('.accueil-hero__action').getByRole('link', { name: 'Vérifier mon dossier' });
   await expect(bouton).toHaveAttribute('href', '/verifier/');
   const infos = page.locator('.accueil-hero__infos');
-  await expect(infos).toContainText('Date limite : jeudi 3 décembre 2026 à 23 h 59');
-  await expect(infos.locator('span')).toHaveText([
-    'Date limite\u00A0: jeudi 3\u00A0décembre 2026 à 23\u00A0h\u00A059',
+  await expect(infos).not.toContainText('Date limite');
+  await expect(infos.getByRole('link', { name: 'Questionnaire sur l’oral (3\u00A0minutes)' })).toHaveAttribute(
+    'href',
+    '/questionnaire/?src=accueil',
+  );
+  await expect(infos.locator('> span')).toHaveText([
+    'Les dossiers RAEP 2027 sont déposés. Questionnaire sur l’oral (3\u00A0minutes)',
     'Gratuit, sans compte.',
     'Votre dossier reste sur votre ordinateur\u00A0: il n’est ni envoyé ni conservé.',
   ]);

@@ -1,13 +1,32 @@
 ---
-/** Bouton du hero, puis la date limite, la gratuité et la confidentialité, en petit. */
-import { PAGES_DU_SITE } from '../../content/site';
+/**
+ * Bouton du hero, puis, en petit : les dossiers 2027 déposés (avec le lien vers le questionnaire
+ * sur l'oral tant qu'il est ouvert, masqué ensuite par le script de Questionnaire.astro),
+ * la gratuité et la confidentialité.
+ */
+import { questionnaireOuvert } from '../questionnaire/lien';
+import { cheminQuestionnaire } from '../../content/questionnaire.fr';
+import { PAGES_DU_SITE, SITE } from '../../content/site';
+
+const { url, finLe } = SITE.questionnaire;
 ---
 
 <div class="accueil-hero__action">
   <a class="v-bouton v-bouton--principal" href={PAGES_DU_SITE.verifier.chemin}>Vérifier mon dossier</a>
 </div>
 <p class="accueil-hero__infos">
-  <span>Date limite&nbsp;: jeudi 3&nbsp;décembre 2026 à 23&nbsp;h&nbsp;59</span>
+  <span
+    >Les dossiers RAEP 2027 sont déposés.{
+      questionnaireOuvert(url, finLe) && (
+        <Fragment>
+          {' '}
+          <a href={cheminQuestionnaire('accueil')} data-encart-questionnaire data-questionnaire={url} data-fin-le={finLe}
+            >Questionnaire sur l’oral (3&nbsp;minutes)</a
+          >
+        </Fragment>
+      )
+    }</span
+  >
   <span>Gratuit, sans compte.</span>
   <span>Votre dossier reste sur votre ordinateur&nbsp;: il n’est ni envoyé ni conservé.</span>
 </p>

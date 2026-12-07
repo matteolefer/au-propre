@@ -3,7 +3,8 @@
  * Encart du questionnaire sur l'oral, sous l'exemple de rapport : une phrase en lien
  * vers /questionnaire/?src=accueil. Absent si l'adresse est vide ou la date de fin
  * passée à la construction ; ensuite, le script le masque selon l'heure de
- * l'ordinateur, sans nouveau déploiement (même logique que SESSION.rappel).
+ * l'ordinateur, sans nouveau déploiement (même logique que SESSION.rappel). Le script
+ * masque aussi le lien du hero (ActionHero.astro) : tout élément [data-encart-questionnaire].
  */
 import { questionnaireOuvert } from '../questionnaire/lien';
 import { cheminQuestionnaire, QUESTIONNAIRE } from '../../content/questionnaire.fr';
@@ -17,6 +18,7 @@ const { url, finLe } = SITE.questionnaire;
     <aside
       class="accueil-section accueil-colonne accueil-questionnaire"
       aria-label={QUESTIONNAIRE.nom}
+      data-encart-questionnaire
       data-questionnaire={url}
       data-fin-le={finLe}
     >
@@ -30,7 +32,7 @@ const { url, finLe } = SITE.questionnaire;
 <script>
   import { questionnaireOuvert } from '../questionnaire/lien';
 
-  for (const encart of document.querySelectorAll<HTMLElement>('.accueil-questionnaire[data-questionnaire]')) {
+  for (const encart of document.querySelectorAll<HTMLElement>('[data-encart-questionnaire]')) {
     encart.hidden = !questionnaireOuvert(encart.dataset['questionnaire'] ?? '', encart.dataset['finLe'] ?? '');
   }
 </script>

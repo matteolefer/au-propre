@@ -881,6 +881,15 @@ Demandé le 7 décembre 2026, plan validé. Le questionnaire, hébergé par Tall
 - **Adresse vide** : un autre build est nécessaire. Le cas a été vérifié une fois sur un build temporaire, `url: ''` : la page ne montre que « fermé », sans lien vers Tally ; il n'y a ni encart sur l'accueil, ni section dans la politique de confidentialité.
 - `npm run verifier:livraison` : aucun défaut.
 
+## Accueil après la clôture du dépôt : terminé
+
+Demandé le 7 décembre 2026, en commit séparé. Sous le bouton du hero, « Date limite : jeudi 3 décembre 2026 à 23 h 59 » devient « Les dossiers RAEP 2027 sont déposés. », suivi du lien « Questionnaire sur l’oral (3 minutes) » vers `/questionnaire/?src=accueil` (`ActionHero.astro`).
+
+- Le lien suit la même règle que les encarts : il n'est rendu que si le questionnaire est ouvert à la construction, puis le script de `Questionnaire.astro` le masque après la date de fin (tout élément `[data-encart-questionnaire]`). La mention des dossiers déposés reste.
+- Sur mobile, le lien passe entier à la ligne (`inline-block`) au lieu de se couper au milieu.
+- L'encart de l'accueil a aussi son texte centré, comme le hero et le chiffre sourcé qui l'entourent (captures relues en 1280 et 390 px, accueil et rapport).
+- Tests : `accueil.spec.ts` (plus de date limite, la mention et le lien, horloge fixée avant la fin) ; `questionnaire.spec.ts` (lien du hero masqué après la fin, mention conservée).
+
 ## Décisions prises
 
 | Date | Décision | Raison |
@@ -1011,6 +1020,7 @@ Demandé le 7 décembre 2026, plan validé. Le questionnaire, hébergé par Tall
 **Non bloquant**
 
 - **Questionnaire, durée de conservation des réponses sans e-mail** : la politique donne « jusqu’à la désinscription, au plus 3 ans après le dernier contact actif », comme demandé. Cette durée suppose une adresse. Pour les réponses envoyées sans e-mail, aucune durée n'est fixée ; à décider (par exemple, suppression après l'analyse, ou au plus 3 ans).
+- **Accueil, autres mentions de la date de dépôt** (non modifiées, hors de la demande du 7 décembre) : le titre de fin de page « Le dépôt ferme le 3 décembre à 23 h 59 » (`SuiteAccueil.astro`) et la description de l'accueil pour les moteurs de recherche (« avant le dépôt du 3 décembre 2026 », `site.ts`).
 - **Questionnaire, notifications de Tally** : d'après la page RGPD de Tally, les réponses ne sortent de l'Europe que si une option est activée, dont les notifications de nouvelles réponses par e-mail (SendGrid, États-Unis). La politique dit « stockées en Europe » : garder ces notifications désactivées, ou compléter la politique.
 
 - Brevo, envoi depuis la page : le point `?isAjax=1` et sa réponse JSON ne sont pas documentés par Brevo (repris du script de son code d'intégration). Si Brevo les change, l'encart affiche « L’inscription n’a pas pu être enregistrée » : le test de production de la pré-requête CORS alerte sur une partie de ce risque, la vraie inscription de `docs/LANCEMENT.md` sur le reste.

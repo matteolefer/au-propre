@@ -123,6 +123,9 @@ test('après la date de fin : page fermée, encarts absents, sans nouveau déplo
   await page.goto('/');
   await expect(page.locator('.accueil-questionnaire')).toBeHidden();
   await expect(page.getByRole('link', { name: ENCART })).toBeHidden();
+  // Le lien du hero disparaît aussi ; la mention des dossiers déposés reste.
+  await expect(page.locator('.accueil-hero__infos a')).toBeHidden();
+  await expect(page.locator('.accueil-hero__infos')).toContainText('Les dossiers RAEP 2027 sont déposés.');
 
   await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
   await expect(page.locator('.v-questionnaire')).toHaveCount(0);
