@@ -2,7 +2,7 @@
 
 Mis à jour le 15 novembre 2026. Objectif : V1 en ligne sous 48 heures (prévue vers le 10 novembre 2026), dépôt des dossiers au plus tard le 3 décembre 2026 à 23 h 59.
 
-**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le code est poussé sur `main`. Restent le domaine personnalisé, les redirections et les vérifications en ligne : voir la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page, à un seul champ et deux choix, « Rappel et nouveautés » ou « Rappel seul » (15 novembre).
+**Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le site est en ligne depuis le 11 novembre. Ce qui reste à faire à la main est dans la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page, à un seul champ et deux choix, « Rappel et nouveautés » ou « Rappel seul » (15 novembre, en ligne depuis le 30 novembre). Le 30 novembre : vidéo corrigée (plus de visa du chef d'établissement, qui n'est plus exigé) et Web Analytics passé en balise manuelle par l'éditeur ; toutes les vérifications en production passent.
 
 **Tests** : 572 tests Vitest, 309 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
 
@@ -646,7 +646,7 @@ Lancement visé sous 48 heures : pas de formulaire natif, le lien vers le formul
 - Corrections :
   - `script-src` n'autorise plus que le fichier exact de notre balise (doc de Web Analytics) : une balise ajoutée est bloquée, vérificateur compris. Un test e2e le montre.
   - Les tests de production envoient l'en-tête Accept d'un navigateur.
-  - L'éditeur passe Web Analytics en « Enable with JS Snippet installation ».
+  - L'éditeur passe Web Analytics en « Enable with JS Snippet installation » : fait le 30 novembre 2026. Plus aucune balise ajoutée par Cloudflare ; `npm run test:prod` passe en entier dans la CI.
 
 ## Pages par concours : terminées
 
@@ -984,10 +984,10 @@ Correction factuelle demandée le 30 novembre 2026. Le visa et le cachet du chef
 
 **Fin de l'étape 6 : mise en ligne** (checklist `docs/LANCEMENT.md`)
 
-1. Premier passage de la CI après le push du 11 novembre, avec WebKit pour la première fois, puis premier déploiement.
-2. Domaine personnalisé, `www`, règles de redirection (http vers https, www vers le domaine), variable `PRODUCTION_ACTIVE`, puis `npm run test:prod`.
+1. Premier passage de la CI après le push du 11 novembre, avec WebKit pour la première fois, puis premier déploiement : fait le 11 novembre.
+2. Domaine personnalisé, `www`, règles de redirection (http vers https, www vers le domaine), variable `PRODUCTION_ACTIVE`, puis `npm run test:prod` : fait le 11 novembre ; `npm run test:prod` passe en entier depuis le 30 novembre.
 3. Vérifications à la main : Safari, Lighthouse, Search Console (dont la demande d'indexation des 5 pages par concours), e-mails, statistiques côté serveur.
 4. Trancher le point « CPE et calendrier S3 » (Points en suspens).
-5. Vidéo de promotion : lancer le workflow « Vidéo de promotion » (onglet Actions) après le push, puis récupérer l'artefact `video-au-propre`.
+5. Vidéo de promotion : workflow relancé le 30 novembre après la correction du visa ; l'artefact `video-au-propre` (conservé 30 jours) est à récupérer dans l'onglet Actions.
 6. Après le lancement : campagne de rappel du 1er décembre à 18 h (le site cesse seul de proposer le rappel), guide de l'oral en janvier, renouvellement du jeton avant le 30 juin 2027.
 7. Après le déploiement de l'inscription simplifiée : deux vraies inscriptions par l'éditeur (`docs/LANCEMENT.md`, « E-mails »), puis `npm run test:prod`.
