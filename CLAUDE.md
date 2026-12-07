@@ -18,6 +18,8 @@ Un outil web qui permet aux candidats des concours internes d'enseignants (CAPES
 
 Si une demande contredit l'un de ces documents, le signaler avant d'agir.
 
+`docs/CONTEXTE.md` : résumé stratégique du projet (produit, décisions, résultats du lancement, prochaines étapes), pour les conversations Claude hors de Claude Code. Fichier local, hors de Git : le dépôt est public et il contient des informations personnelles. L'éditeur le tient à jour depuis claude.ai : ne jamais le modifier, ne jamais le commiter. S'il contredit un des documents ci-dessus, le signaler.
+
 ## Règles absolues
 
 1. **Le produit ne rédige jamais le dossier à la place du candidat.** Aucune génération de paragraphe, de partie, de séquence « modèle » ou d'exemple à recopier. Autorisé : vérifier, signaler, expliquer, poser des questions, et (en V1.5) proposer la correction orthographique ou syntaxique d'une phrase écrite par le candidat, acceptée phrase par phrase. Raison : plusieurs jurys 2025-2026 condamnent les dossiers rédigés par IA, et le jury de SES 2025 les élimine quand la fraude est avérée.
