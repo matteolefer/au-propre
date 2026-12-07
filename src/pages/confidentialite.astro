@@ -242,10 +242,11 @@ const questionnaire = questionnaireRenseigne(SITE.questionnaire.url);
               <dd>Rien de votre fichier ni de votre rapport n’est transmis à {SITE.questionnaire.service}.</dd>
               <dt>Conservation</dt>
               <dd>
-                Jusqu’à votre désinscription, et au plus 3&nbsp;ans après votre dernier contact actif, comme pour
-                l’inscription par e-mail (<a href={SITE.inscription.conservationSource.url}
-                  >{SITE.inscription.conservationSource.libelle}</a
-                >).
+                Si vous avez donné votre adresse&nbsp;: jusqu’à votre désinscription, et au plus 3&nbsp;ans après
+                votre dernier contact actif, comme pour l’inscription par e-mail (<a
+                  href={SITE.inscription.conservationSource.url}>{SITE.inscription.conservationSource.libelle}</a
+                >). Réponses envoyées sans adresse&nbsp;: 12&nbsp;mois après la clôture du questionnaire, soit
+                jusqu’au {SITE.questionnaire.suppressionSansEmail.date}, puis supprimées.
               </dd>
               <dt>Désinscription</dt>
               <dd>En un clic, par le lien présent dans chaque e-mail.</dd>

@@ -21,12 +21,14 @@ export const QUESTIONNAIRE = {
   mention: `Questionnaire hébergé par ${SITE.questionnaire.service}. ${SITE.nom} est indépendant, non affilié au ministère.`,
   confidentialite: 'Politique de confidentialité',
   ferme: `Le questionnaire est fermé. Merci à tous${FINE}!`,
+  /** Lien court, sous le bouton du hero et en fin d'accueil. */
+  lienCourt: `Questionnaire sur l’oral (3${ESP}minutes)`,
   /** Texte du lien des encarts de l'accueil et du rapport. */
   encart: `3${ESP}minutes pour nous dire ce qui vous aiderait à l’oral${ESP}: −15${ESP}% au lancement de nos outils payants.`,
   nouvelOnglet: '(nouvel onglet)',
 } as const;
 
-/** Adresse de la page du questionnaire depuis un encart, avec sa source (?src=). */
-export function cheminQuestionnaire(src: 'accueil' | 'rapport'): string {
+/** Adresse de la page du questionnaire depuis un lien du site, avec sa source (?src=). */
+export function cheminQuestionnaire(src: 'accueil' | 'accueil-hero' | 'accueil-fin' | 'rapport'): string {
   return `${PAGES_DU_SITE.questionnaire.chemin}?src=${src}`;
 }

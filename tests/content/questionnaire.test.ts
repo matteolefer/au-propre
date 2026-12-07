@@ -29,6 +29,14 @@ describe('configuration (src/content/site.ts)', () => {
     expect(SITE.questionnaire.rgpdUrl).toBe('https://tally.so/help/gdpr');
   });
 
+  it('réponses sans e-mail supprimées 12 mois après la clôture : le 31 janvier 2028', () => {
+    const fin = new Date(SITE.questionnaire.finLe);
+    const suppression = new Date(`${SITE.questionnaire.suppressionSansEmail.iso}T12:00:00Z`);
+    expect(suppression.getUTCFullYear()).toBe(fin.getUTCFullYear() + 1);
+    expect([suppression.getUTCMonth(), suppression.getUTCDate()]).toEqual([fin.getUTCMonth(), fin.getUTCDate()]);
+    expect(SITE.questionnaire.suppressionSansEmail.date).toBe('31\u00A0janvier 2028');
+  });
+
   it('page /questionnaire/ en noindex, donc hors du sitemap', () => {
     expect(PAGES_DU_SITE.questionnaire).toMatchObject({ chemin: '/questionnaire/', indexer: false });
   });
@@ -80,18 +88,28 @@ describe('textes', () => {
     expect(QUESTIONNAIRE.bouton).toBe('Répondre au questionnaire');
     expect(QUESTIONNAIRE.mention).toBe('Questionnaire hébergé par Tally. Au propre est indépendant, non affilié au ministère.');
     expect(QUESTIONNAIRE.ferme).toBe('Le questionnaire est fermé. Merci à tous !');
+    expect(QUESTIONNAIRE.lienCourt).toBe('Questionnaire sur l’oral (3\u00A0minutes)');
     expect(QUESTIONNAIRE.encart).toBe(
       '3 minutes pour nous dire ce qui vous aiderait à l’oral : −15 % au lancement de nos outils payants.',
     );
   });
 
   it('typographie française', () => {
-    const textes = [PAGES_DU_SITE.questionnaire.titre, ...QUESTIONNAIRE.puces, QUESTIONNAIRE.mention, QUESTIONNAIRE.ferme, QUESTIONNAIRE.encart];
+    const textes = [
+      PAGES_DU_SITE.questionnaire.titre,
+      ...QUESTIONNAIRE.puces,
+      QUESTIONNAIRE.mention,
+      QUESTIONNAIRE.ferme,
+      QUESTIONNAIRE.lienCourt,
+      QUESTIONNAIRE.encart,
+    ];
     expect(erreursTypographiques(textes.join('\n'))).toEqual([]);
   });
 
-  it('encarts : la page du questionnaire avec leur source', () => {
+  it('liens du site : la page du questionnaire avec leur source', () => {
     expect(cheminQuestionnaire('accueil')).toBe('/questionnaire/?src=accueil');
+    expect(cheminQuestionnaire('accueil-hero')).toBe('/questionnaire/?src=accueil-hero');
+    expect(cheminQuestionnaire('accueil-fin')).toBe('/questionnaire/?src=accueil-fin');
     expect(cheminQuestionnaire('rapport')).toBe('/questionnaire/?src=rapport');
   });
 });

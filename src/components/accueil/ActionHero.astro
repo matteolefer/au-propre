@@ -5,7 +5,7 @@
  * la gratuité et la confidentialité.
  */
 import { questionnaireOuvert } from '../questionnaire/lien';
-import { cheminQuestionnaire } from '../../content/questionnaire.fr';
+import { cheminQuestionnaire, QUESTIONNAIRE } from '../../content/questionnaire.fr';
 import { PAGES_DU_SITE, SITE } from '../../content/site';
 
 const { url, finLe } = SITE.questionnaire;
@@ -20,8 +20,11 @@ const { url, finLe } = SITE.questionnaire;
       questionnaireOuvert(url, finLe) && (
         <Fragment>
           {' '}
-          <a href={cheminQuestionnaire('accueil')} data-encart-questionnaire data-questionnaire={url} data-fin-le={finLe}
-            >Questionnaire sur l’oral (3&nbsp;minutes)</a
+          <a
+            href={cheminQuestionnaire('accueil-hero')}
+            data-encart-questionnaire
+            data-questionnaire={url}
+            data-fin-le={finLe}>{QUESTIONNAIRE.lienCourt}</a
           >
         </Fragment>
       )

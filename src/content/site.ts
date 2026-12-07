@@ -98,6 +98,11 @@ export const SITE = {
     url: 'https://tally.so/r/Vp0MQv' as string,
     /** Heure de Paris. */
     finLe: '2027-01-31T23:59:00+01:00',
+    /**
+     * Réponses envoyées sans adresse e-mail : conservées 12 mois après la clôture, puis
+     * supprimées (décision de l'éditeur, 7 décembre 2026). À décaler avec `finLe`.
+     */
+    suppressionSansEmail: { iso: '2028-01-31', date: '31\u00A0janvier 2028' },
     service: 'Tally',
     /**
      * Page de Tally sur le RGPD, relue le 7 décembre 2026 : société belge, données des
@@ -137,7 +142,7 @@ export const PAGES_DU_SITE = {
     chemin: '/',
     titre: `${SITE.nom} – ${SITE.sousTitre}`,
     description:
-      'Vérifiez que votre dossier RAEP respecte les règles officielles avant le dépôt du 3\u00A0décembre 2026. CAPES, CAPLP, CAPET, CAER et CPE internes.',
+      'Les dossiers RAEP 2027 sont déposés. Vérifiez que votre dossier respecte les règles officielles\u00A0: CAPES, CAPLP, CAPET, CAER et CPE internes.',
   },
   verifier: {
     chemin: '/verifier/',

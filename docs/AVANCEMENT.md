@@ -4,7 +4,7 @@ Mis à jour le 7 décembre 2026. Objectif : V1 en ligne sous 48 heures (prévue 
 
 **Où en est le projet** : les 20 règles (R00 à R19), le vérificateur complet, les pages du site et l'identité Au propre sont faits. Toutes les pages suivent l'échelle de l'accueil (validé le 31 octobre). Version `v0.9.0` étiquetée sur GitHub. L'étape 6, la mise en ligne sur https://au-propre.fr, est codée, avec les derniers changements demandés avant le lancement (11 novembre). Le jeton, les secrets GitHub et le profil Cloudflare sont faits ; le site est en ligne depuis le 11 novembre. Ce qui reste à faire à la main est dans la checklist `docs/LANCEMENT.md`. Une page par concours a été ajoutée pour le référencement (11 novembre). La vidéo de promotion (deux MP4) est produite par un workflow séparé, hors du site (11 novembre). L'inscription par e-mail est plus visible : encart après le résumé du rapport, bandeau de rappel une fois par visite, formulaire natif dans la page, à un seul champ et deux choix, « Rappel et nouveautés » ou « Rappel seul » (15 novembre, en ligne depuis le 30 novembre). Le 30 novembre : vidéo corrigée (plus de visa du chef d'établissement, qui n'est plus exigé) et Web Analytics passé en balise manuelle par l'éditeur ; toutes les vérifications en production passent. Le 7 décembre : questionnaire sur les besoins pour l'oral (Tally), avec la page `/questionnaire/` et un encart sur l'accueil et dans le rapport.
 
-**Tests** : 585 tests Vitest, 348 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
+**Tests** : 586 tests Vitest, 351 tests Playwright (4 ignorés exprès en mobile), tous au vert en local. En CI, WebKit s'y ajoute. 13 tests de production (`npm run test:prod`, Chromium et Firefox), à lancer une fois le domaine rattaché.
 
 ## Étape 1 : terminée
 
@@ -855,11 +855,11 @@ Demandé le 7 décembre 2026, plan validé. Le questionnaire, hébergé par Tall
 - Finalités : connaître les besoins ; code de réduction et guide de l'oral ; si la personne l'a accepté, un e-mail par nouvel outil, gratuit ou payant.
 - Base légale : le consentement, par l'envoi puis par chacune des deux cases, distinctes et jamais cochées d'avance.
 - Prestataires : Tally, société belge, collecte pour notre compte ; selon Tally, les données des formulaires sont chiffrées et stockées en Europe ([page RGPD de Tally](https://tally.so/help/gdpr), relue le 7 décembre 2026). Les e-mails partent de Brevo, après import des adresses et des choix.
-- Rien du dossier ni du rapport n'est transmis à Tally. Conservation : jusqu'à la désinscription, au plus 3 ans après le dernier contact actif (référentiel de la CNIL déjà cité).
+- Rien du dossier ni du rapport n'est transmis à Tally. Conservation : avec une adresse, jusqu'à la désinscription, au plus 3 ans après le dernier contact actif (référentiel de la CNIL déjà cité) ; sans adresse, 12 mois après la clôture, soit jusqu'au 31 janvier 2028, puis suppression (`SITE.questionnaire.suppressionSansEmail`, vérifiée par un test contre `finLe`).
 
 **Tests**
 
-- Vitest (`tests/content/questionnaire.test.ts`, 12 tests) :
+- Vitest (`tests/content/questionnaire.test.ts`, 13 tests) :
   - configuration ;
   - période d'ouverture : juste avant et à la seconde de la fin, adresse vide, en http ou date illisible ;
   - source : `src=fb` donne `source=fb`, sans `src` `source=site`, `src` invalides ignorés (vide, 21 caractères, `!`, espace, `_`, accent, `&`, `<script>`) ;
@@ -867,7 +867,7 @@ Demandé le 7 décembre 2026, plan validé. Le questionnaire, hébergé par Tall
   - encart du rapport présent, puis absent après la fin ou avec une adresse vide.
   
   Pages en `noindex` : mentions légales et questionnaire (`site.test.ts`).
-- Playwright (`tests/e2e/questionnaire.spec.ts`, 10 tests par projet, soit 30) :
+- Playwright (`tests/e2e/questionnaire.spec.ts`, 11 tests par projet, soit 33) :
   - la page : puces, lien `source=site`, sans iframe ni script de Tally ;
   - `noindex` et absence du sitemap ;
   - la source et les `src` invalides ;
@@ -883,12 +883,13 @@ Demandé le 7 décembre 2026, plan validé. Le questionnaire, hébergé par Tall
 
 ## Accueil après la clôture du dépôt : terminé
 
-Demandé le 7 décembre 2026, en commit séparé. Sous le bouton du hero, « Date limite : jeudi 3 décembre 2026 à 23 h 59 » devient « Les dossiers RAEP 2027 sont déposés. », suivi du lien « Questionnaire sur l’oral (3 minutes) » vers `/questionnaire/?src=accueil` (`ActionHero.astro`).
+Demandé le 7 décembre 2026, en commit séparé. Sous le bouton du hero, « Date limite : jeudi 3 décembre 2026 à 23 h 59 » devient « Les dossiers RAEP 2027 sont déposés. », suivi du lien « Questionnaire sur l’oral (3 minutes) » vers `/questionnaire/?src=accueil-hero` (`ActionHero.astro`, source à part demandée).
 
-- Le lien suit la même règle que les encarts : il n'est rendu que si le questionnaire est ouvert à la construction, puis le script de `Questionnaire.astro` le masque après la date de fin (tout élément `[data-encart-questionnaire]`). La mention des dossiers déposés reste.
+- Même logique, demandée ensuite le même jour : le titre de fin de page « Le dépôt ferme le 3 décembre à 23 h 59 » devient « Les dossiers RAEP 2027 sont déposés », suivi du même lien vers `?src=accueil-fin`, puis du bouton « Vérifier mon dossier » (`SuiteAccueil.astro`). La description de l'accueil pour les moteurs de recherche commence par « Les dossiers RAEP 2027 sont déposés. » au lieu de « avant le dépôt du 3 décembre 2026 ».
+- Les liens suivent la même règle que les encarts : ils ne sont rendus que si le questionnaire est ouvert à la construction, puis le script de `Questionnaire.astro` les masque après la date de fin (tout élément `[data-encart-questionnaire]`). Les mentions des dossiers déposés restent.
 - Sur mobile, le lien passe entier à la ligne (`inline-block`) au lieu de se couper au milieu.
 - L'encart de l'accueil a aussi son texte centré, comme le hero et le chiffre sourcé qui l'entourent (captures relues en 1280 et 390 px, accueil et rapport).
-- Tests : `accueil.spec.ts` (plus de date limite, la mention et le lien, horloge fixée avant la fin) ; `questionnaire.spec.ts` (lien du hero masqué après la fin, mention conservée).
+- Tests : `accueil.spec.ts` (plus de date limite, la mention et le lien `accueil-hero`, horloge fixée avant la fin) ; `questionnaire.spec.ts` (fin de page, description, aucune date de dépôt sur l'accueil ; liens du hero et de la fin masqués après la fin, mentions conservées).
 
 ## Décisions prises
 
@@ -988,6 +989,9 @@ Demandé le 7 décembre 2026, en commit séparé. Sous le bouton du hero, « Dat
 | 07/12/2026 | Deux cases distinctes dans Tally, jamais cochées d'avance : code et guide (adresse alors obligatoire) ; e-mails des nouveaux outils, facultatifs (réglé par l'éditeur) | Même exigence que pour l'inscription (15/11) : un consentement à la prospection libre et spécifique, distinct de l'avantage proposé |
 | 07/12/2026 | Tally collecte seulement ; tous les e-mails partent de Brevo, après import des adresses en CSV ; la politique ne cite que des faits sourcés | Un seul service d'envoi, déjà décrit dans la politique |
 | 07/12/2026 | Encart du rapport ouvert dans un nouvel onglet | Le rapport n'existe que dans l'onglet : le quitter le ferait perdre |
+| 07/12/2026 | Réponses au questionnaire sans e-mail conservées 12 mois après la clôture, jusqu'au 31 janvier 2028, puis supprimées (demandé) | Une durée pour chaque donnée collectée ; les réponses avec adresse suivent la règle de l'inscription |
+| 07/12/2026 | Notifications de nouvelles réponses par e-mail désactivées dans Tally (réglage de l'éditeur) | Elles passeraient par SendGrid, aux États-Unis : la politique dit « stockées en Europe » |
+| 07/12/2026 | Sources distinctes pour les liens de l'accueil : `accueil` (encart), `accueil-hero`, `accueil-fin` | Savoir dans Tally quel lien amène les réponses |
 
 **Couleurs ajustées** (30/10). *En partie remplacé le 31/10 : le bleu de DESIGN.md (`#0075de`, `#005fb8`, `#e6f3fe`) a laissé la place au bleu encre `#1E4A9A` et à sa teinte `#E8EEF8`, et le fond `#f6f5f4` au papier `#FBFAF7` (voir « Identité visuelle » et « Un site plus chaleureux »). Le texte secondaire `#615d59` et les couleurs d'état restent en vigueur.*
 
@@ -1019,9 +1023,7 @@ Demandé le 7 décembre 2026, en commit séparé. Sous le bouton du hero, « Dat
 
 **Non bloquant**
 
-- **Questionnaire, durée de conservation des réponses sans e-mail** : la politique donne « jusqu’à la désinscription, au plus 3 ans après le dernier contact actif », comme demandé. Cette durée suppose une adresse. Pour les réponses envoyées sans e-mail, aucune durée n'est fixée ; à décider (par exemple, suppression après l'analyse, ou au plus 3 ans).
-- **Accueil, autres mentions de la date de dépôt** (non modifiées, hors de la demande du 7 décembre) : le titre de fin de page « Le dépôt ferme le 3 décembre à 23 h 59 » (`SuiteAccueil.astro`) et la description de l'accueil pour les moteurs de recherche (« avant le dépôt du 3 décembre 2026 », `site.ts`).
-- **Questionnaire, notifications de Tally** : d'après la page RGPD de Tally, les réponses ne sortent de l'Europe que si une option est activée, dont les notifications de nouvelles réponses par e-mail (SendGrid, États-Unis). La politique dit « stockées en Europe » : garder ces notifications désactivées, ou compléter la politique.
+- **Questionnaire, suppression des réponses sans e-mail** : à faire à la main dans Tally le 31 janvier 2028, comme l'annonce la politique de confidentialité. Garder aussi les notifications de Tally par e-mail désactivées.
 
 - Brevo, envoi depuis la page : le point `?isAjax=1` et sa réponse JSON ne sont pas documentés par Brevo (repris du script de son code d'intégration). Si Brevo les change, l'encart affiche « L’inscription n’a pas pu être enregistrée » : le test de production de la pré-requête CORS alerte sur une partie de ce risque, la vraie inscription de `docs/LANCEMENT.md` sur le reste.
 - Brevo : lieu d'hébergement des données non vérifié (sa politique est une page en JavaScript, illisible par l'outil) ; la page ne dit que « société française ». Le mentionner seulement avec une source.
@@ -1062,4 +1064,4 @@ Demandé le 7 décembre 2026, en commit séparé. Sous le bouton du hero, « Dat
 5. Vidéo de promotion : workflow relancé le 30 novembre après la correction du visa ; l'artefact `video-au-propre` (conservé 30 jours) est à récupérer dans l'onglet Actions.
 6. Après le lancement : campagne de rappel du 1er décembre à 18 h (le site cesse seul de proposer le rappel), guide de l'oral en janvier, renouvellement du jeton avant le 30 juin 2027.
 7. Après le déploiement de l'inscription simplifiée : deux vraies inscriptions par l'éditeur (`docs/LANCEMENT.md`, « E-mails »), puis `npm run test:prod`.
-8. Questionnaire : après le déploiement, `npm run test:prod`, puis une réponse d'essai depuis `/questionnaire/?src=essai` pour voir `source=essai` dans Tally ; import CSV des adresses dans Brevo ; trancher les deux points « Questionnaire » des points en suspens. Le questionnaire se ferme seul le 31 janvier 2027 à 23 h 59.
+8. Questionnaire : après le déploiement, `npm run test:prod`, puis une réponse d'essai depuis `/questionnaire/?src=essai` pour voir `source=essai` dans Tally ; import CSV des adresses dans Brevo. Le questionnaire se ferme seul le 31 janvier 2027 à 23 h 59 ; supprimer dans Tally les réponses sans e-mail le 31 janvier 2028.

@@ -1,9 +1,12 @@
 ---
-/** Suite de la page d'accueil, sous le hero. */
+/** Suite de la page d'accueil, sous le hero et l'encart du questionnaire. */
+import { questionnaireOuvert } from '../questionnaire/lien';
+import { cheminQuestionnaire, QUESTIONNAIRE } from '../../content/questionnaire.fr';
 import { SOURCES } from '../../content/rules.fr';
-import { PAGES_DU_SITE } from '../../content/site';
+import { PAGES_DU_SITE, SITE } from '../../content/site';
 
 const source = SOURCES.S11;
+const { url, finLe } = SITE.questionnaire;
 ---
 
 <section class="accueil-section accueil-chiffre" aria-label="Dossiers écartés pour leur forme">
@@ -49,6 +52,14 @@ const source = SOURCES.S11;
 </section>
 
 <section class="accueil-section accueil-fin" aria-labelledby="titre-fin">
-  <h2 id="titre-fin">Le dépôt ferme le 3&nbsp;décembre à 23&nbsp;h&nbsp;59</h2>
+  <h2 id="titre-fin">Les dossiers RAEP 2027 sont déposés</h2>
+  {
+    /* Masqué après la date de fin par le script de Questionnaire.astro ([data-encart-questionnaire]). */
+    questionnaireOuvert(url, finLe) && (
+      <p class="accueil-fin__questionnaire" data-encart-questionnaire data-questionnaire={url} data-fin-le={finLe}>
+        <a href={cheminQuestionnaire('accueil-fin')}>{QUESTIONNAIRE.lienCourt}</a>
+      </p>
+    )
+  }
   <a class="v-bouton v-bouton--principal" href={PAGES_DU_SITE.verifier.chemin}>Vérifier mon dossier</a>
 </section>

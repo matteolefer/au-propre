@@ -123,9 +123,11 @@ test('après la date de fin : page fermée, encarts absents, sans nouveau déplo
   await page.goto('/');
   await expect(page.locator('.accueil-questionnaire')).toBeHidden();
   await expect(page.getByRole('link', { name: ENCART })).toBeHidden();
-  // Le lien du hero disparaît aussi ; la mention des dossiers déposés reste.
+  // Les liens du hero et de la fin de page disparaissent aussi ; la mention des dossiers déposés reste.
   await expect(page.locator('.accueil-hero__infos a')).toBeHidden();
   await expect(page.locator('.accueil-hero__infos')).toContainText('Les dossiers RAEP 2027 sont déposés.');
+  await expect(page.locator('.accueil-fin__questionnaire')).toBeHidden();
+  await expect(page.locator('#titre-fin')).toHaveText('Les dossiers RAEP 2027 sont déposés');
 
   await allerAuRapport(page, { fichier: cheminFixture('01_conforme_word.pdf') });
   await expect(page.locator('.v-questionnaire')).toHaveCount(0);
@@ -145,9 +147,26 @@ test('confidentialité : section « Questionnaire », Tally pour la collecte, Br
   await expect(section).toContainText('Les e-mails partent de Brevo');
   await expect(section.getByRole('link', { name: 'sa politique de confidentialité' })).toHaveAttribute('href', SITE.inscription.politiqueUrl);
   await expect(section).toContainText('Rien de votre fichier ni de votre rapport n’est transmis à Tally.');
-  await expect(section).toContainText('Jusqu’à votre désinscription, et au plus 3 ans après votre dernier contact actif');
+  await expect(section).toContainText('jusqu’à votre désinscription, et au plus 3\u00A0ans après votre dernier contact actif');
+  await expect(section).toContainText(
+    'Réponses envoyées sans adresse\u00A0: 12\u00A0mois après la clôture du questionnaire, soit jusqu’au 31\u00A0janvier 2028, puis supprimées.',
+  );
   await expect(section.getByRole('link', { name: SITE.inscription.conservationSource.libelle })).toHaveAttribute(
     'href',
     SITE.inscription.conservationSource.url,
   );
+});
+
+test('accueil : plus de date de dépôt ; fin de page avec la mention des dossiers déposés et le lien accueil-fin', async ({ page }) => {
+  await page.clock.setFixedTime(AVANT_FIN);
+  await page.goto('/');
+  await expect(page.getByRole('main')).not.toContainText(/date limite|le dépôt ferme/i);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Les dossiers RAEP 2027 sont déposés\./);
+  const fin = page.locator('#titre-fin').locator('..');
+  await expect(fin.getByRole('heading', { level: 2 })).toHaveText('Les dossiers RAEP 2027 sont déposés');
+  await expect(fin.getByRole('link', { name: 'Questionnaire sur l’oral (3 minutes)' })).toHaveAttribute(
+    'href',
+    '/questionnaire/?src=accueil-fin',
+  );
+  await expect(fin.getByRole('link', { name: 'Vérifier mon dossier' })).toHaveAttribute('href', '/verifier/');
 });

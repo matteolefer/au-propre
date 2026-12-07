@@ -55,7 +55,7 @@ test('sous le bouton : les dossiers 2027 déposés et le questionnaire, la gratu
   await expect(infos).not.toContainText('Date limite');
   await expect(infos.getByRole('link', { name: 'Questionnaire sur l’oral (3\u00A0minutes)' })).toHaveAttribute(
     'href',
-    '/questionnaire/?src=accueil',
+    '/questionnaire/?src=accueil-hero',
   );
   await expect(infos.locator('> span')).toHaveText([
     'Les dossiers RAEP 2027 sont déposés. Questionnaire sur l’oral (3\u00A0minutes)',
